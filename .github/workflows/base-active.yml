@@ -19,6 +19,8 @@ jobs:
   ping-et-sauvegarde:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Réveiller la base
         run: |
           for i in 1 2 3; do
@@ -30,10 +32,10 @@ jobs:
 
       - name: Exporter les fiches
         run: |
-          mkdir -p export
-          curl -sf "$SUPABASE_URL/rest/v1/jeux?select=*&order=id" -H "apikey: $SUPABASE_CLE" -o export/jeux.json
-          curl -sf "$SUPABASE_URL/rest/v1/jeux_historique?select=*&order=id" -H "apikey: $SUPABASE_CLE" -o export/historique.json || echo "[]" > export/historique.json
-          python3 -c "import json;print(len(json.load(open('export/jeux.json'))),'fiches exportées')"
+          EXP=$RUNNER_TEMP/export; mkdir -p $EXP
+          curl -sf "$SUPABASE_URL/rest/v1/jeux?select=*&order=id" -H "apikey: $SUPABASE_CLE" -o $EXP/jeux.json
+          curl -sf "$SUPABASE_URL/rest/v1/jeux_historique?select=*&order=id" -H "apikey: $SUPABASE_CLE" -o $EXP/historique.json || echo "[]" > $EXP/historique.json
+          python3 -c "import json;print(len(json.load(open('$EXP/jeux.json'))),'fiches exportées')"
 
       - name: Enregistrer dans la branche « sauvegardes »
         run: |
@@ -43,8 +45,9 @@ jobs:
           if git rev-parse --verify origin/sauvegardes >/dev/null 2>&1; then git checkout -B sauvegardes origin/sauvegardes; else git checkout --orphan sauvegardes; git rm -rf . >/dev/null; fi
           jour=$(date -u +%Y-%m-%d)
           mkdir -p "$jour"
-          cp export/jeux.json "$jour/jeux.json"; cp export/historique.json "$jour/historique.json"
-          cp export/jeux.json derniere-sauvegarde.json
+          EXP=$RUNNER_TEMP/export
+          cp $EXP/jeux.json "$jour/jeux.json"; cp $EXP/historique.json "$jour/historique.json"
+          cp $EXP/jeux.json derniere-sauvegarde.json
           # on garde les 26 dernières sauvegardes (environ 3 mois)
           ls -d 20??-??-?? 2>/dev/null | sort | head -n -26 | xargs -r git rm -rq
           git add -A
