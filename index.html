@@ -60,9 +60,18 @@
         </select>
         <label for="age">Âge</label>
         <select id="age">
-          <option value="">Tous</option>
-          <option value="6">6 ans</option><option value="8">8 ans</option><option value="10">10 ans</option>
-          <option value="12">12 ans</option><option value="14">14 ans</option><option value="16">16 ans</option>
+          <option value="">Tous les âges</option>
+          <option value="3-6" data-label="👶 3-6 ans">👶 3-6 ans</option>
+          <option value="6-10" data-label="🧒 6-10 ans">🧒 6-10 ans</option>
+          <option value="8-12" data-label="🧑 8-12 ans">🧑 8-12 ans</option>
+          <option value="12-14" data-label="🧑‍🎤 12-14 ans">🧑‍🎤 12-14 ans</option>
+          <option value="14-17" data-label="😎 14-17 ans">😎 14-17 ans</option>
+        </select>
+        <label for="type">Type</label>
+        <select id="type">
+          <option value="">Jeux et chants</option>
+          <option value="jeu">Jeux</option>
+          <option value="chant">🎤 Chants</option>
         </select>
         <label for="joueurs">Joueurs</label>
         <select id="joueurs">
@@ -84,6 +93,8 @@
   <script src="data/jeux.js"></script>
   <script src="data/jeux-drive.js"></script>
   <script src="data/jeux-web.js"></script>
+  <script src="data/jeux-ages.js"></script>
+  <script src="data/pjpc.js"></script>
   <script src="data/jeux-details.js"></script>
   <script src="assets/app.js"></script>
   <script src="assets/db.js"></script>

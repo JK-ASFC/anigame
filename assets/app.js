@@ -12,7 +12,8 @@ const CATEGORIES = {
   "jeu-tele": { nom: "Jeu télé", emoji: "📺" },
   "enquete": { nom: "Enquête & escape", emoji: "🔍" },
   "nature": { nom: "Nature & sciences", emoji: "🌿" },
-  "creatif": { nom: "Manuel & créatif", emoji: "✂️" }
+  "creatif": { nom: "Manuel & créatif", emoji: "✂️" },
+  "pjpc": { nom: "Petits jeux, petits chants", emoji: "🎶" }
 };
 const MOMENTS = { "activite": "Activité", "veillee": "Veillée", "les-deux": "Activité & veillée" };
 const LIEUX = { "interieur": "Intérieur", "exterieur": "Extérieur", "les-deux": "Intérieur & extérieur" };
@@ -27,6 +28,13 @@ function dureeTxt(min) {
   const h = Math.floor(min / 60), m = min % 60;
   return h + " h" + (m ? " " + String(m).padStart(2, "0") : "");
 }
+const TRANCHES = { "3-6": [3, 6], "6-10": [6, 10], "8-12": [8, 12], "12-14": [12, 14], "14-17": [14, 17] };
+function ageOK(j, v) {
+  if (!v) return true;
+  const t = TRANCHES[v] || [+v, +v];
+  return j.age[0] <= t[1] && j.age[1] >= t[0];
+}
+function typeOK(j, v) { if (!v) return true; return v === "chant" ? j.type === "chant" : j.type !== "chant"; }
 function ageTxt(a) { return a[0] + "–" + a[1] + " ans"; }
 function joueursTxt(j) { return j[0] + "–" + j[1] + " joueurs"; }
 function sansAccent(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -35,7 +43,7 @@ function sansAccent(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 function initBanque() {
   let jeux = window.JEUX || [];
   const $ = id => document.getElementById(id);
-  const state = { q: "", cat: "", moment: "", lieu: "", age: "", joueurs: "" };
+  const state = { q: "", cat: "", moment: "", lieu: "", age: "", joueurs: "", type: "" };
 
   // Chips de catégories
   const chips = $("cats");
@@ -57,10 +65,10 @@ function initBanque() {
   const p = new URLSearchParams(location.search);
   Object.keys(state).forEach(k => { if (p.get(k)) state[k] = p.get(k); });
   $("q").value = state.q; $("moment").value = state.moment; $("lieu").value = state.lieu;
-  $("age").value = state.age; $("joueurs").value = state.joueurs;
+  $("age").value = state.age; $("joueurs").value = state.joueurs; if ($("type")) $("type").value = state.type;
   chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === state.cat));
 
-  ["q", "moment", "lieu", "age", "joueurs"].forEach(id =>
+  ["q", "moment", "lieu", "age", "joueurs", "type"].filter(id => $(id)).forEach(id =>
     $(id).addEventListener("input", e => { state[id] = e.target.value.trim(); save(); render(); }));
   $("reset").onclick = () => { location.search = ""; };
 
@@ -74,7 +82,8 @@ function initBanque() {
     if (state.cat && j.categorie !== state.cat) return false;
     if (state.moment && !(j.moment === state.moment || j.moment === "les-deux")) return false;
     if (state.lieu && !(j.lieu === state.lieu || j.lieu === "les-deux")) return false;
-    if (state.age) { const a = +state.age; if (a < j.age[0] || a > j.age[1]) return false; }
+    if (!ageOK(j, state.age)) return false;
+    if (!typeOK(j, state.type)) return false;
     if (state.joueurs) { const n = +state.joueurs; if (n < j.joueurs[0] || n > j.joueurs[1]) return false; }
     if (state.q) {
       const hay = sansAccent([j.nom, j.but, ...(j.materiel || []), CATEGORIES[j.categorie]?.nom].join(" "));
@@ -95,6 +104,7 @@ function initBanque() {
         <h3>${esc(j.nom)}</h3>
         <p>${esc(j.but)}</p>
         <div class="tags">
+          ${j.type === "chant" ? `<span class="tag m-chant">🎤 Chant</span>` : ""}
           <span class="tag m-${esc(j.moment)}">${j.moment === "veillee" ? "🌙" : j.moment === "activite" ? "☀️" : "☀️🌙"} ${esc(MOMENTS[j.moment])}</span>
           <span class="tag">🎂 ${esc(ageTxt(j.age))}</span>
           <span class="tag">👥 ${esc(joueursTxt(j.joueurs))}</span>
@@ -103,7 +113,10 @@ function initBanque() {
       </a>`).join("") : `<p class="empty">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`;
   }
   render();
-  const majCompteur = () => { const n = document.getElementById("nbJeux"); if (n) n.textContent = "🎲 " + jeux.length + " jeux"; };
+  const majCompteur = () => {
+    const n = document.getElementById("nbJeux"); if (n) n.textContent = "🎲 " + jeux.length + " jeux";
+    document.querySelectorAll("#age option[value]").forEach(o => { if (o.value && TRANCHES[o.value]) o.textContent = o.dataset.label + " (" + jeux.filter(x => ageOK(x, o.value)).length + ")"; });
+  };
   majCompteur();
   if (window.DB) DB.jeux().then(liste => {
     jeux = fusionnerJeux(jeux, liste); window.JEUX = jeux; render(); majCompteur();
@@ -127,7 +140,8 @@ function filtrerDepuisURL(jeux) {
     if (p.get("cat") && j.categorie !== p.get("cat")) return false;
     if (p.get("moment") && !(j.moment === p.get("moment") || j.moment === "les-deux")) return false;
     if (p.get("lieu") && !(j.lieu === p.get("lieu") || j.lieu === "les-deux")) return false;
-    if (p.get("age")) { const a = +p.get("age"); if (a < j.age[0] || a > j.age[1]) return false; }
+    if (!ageOK(j, p.get("age"))) return false;
+    if (!typeOK(j, p.get("type"))) return false;
     if (p.get("joueurs")) { const n = +p.get("joueurs"); if (n < j.joueurs[0] || n > j.joueurs[1]) return false; }
     if (p.get("q")) {
       const hay = sansAccent([j.nom, j.but, ...(j.materiel || [])].join(" "));
@@ -165,8 +179,9 @@ function ficheHTML(j, base = "") {
       <div class="fact"><b>Durée</b>⏱ ${esc(dureeTxt(j.duree))}</div>
       <div class="fact"><b>Énergie</b>${esc(ENERGIES[j.energie])}</div>
     </div>
-    <section class="bloc"><h2>🎒 Matériel</h2>${j.materiel && j.materiel.length ? list(j.materiel) : "<p>Aucun matériel.</p>"}</section>
-    <section class="bloc"><h2>📋 Déroulement</h2>${list(j.deroulement, "ol")}</section>
+    ${j.type === "chant" && !(j.materiel && j.materiel.length) ? "" : `<section class="bloc"><h2>🎒 Matériel</h2>${j.materiel && j.materiel.length ? list(j.materiel) : "<p>Aucun matériel.</p>"}</section>`}
+    ${j.paroles ? `<section class="bloc"><h2>🎤 Paroles</h2><div class="paroles">${j.paroles.map(l => l ? `<p>${esc(l)}</p>` : `<p class="saut"></p>`).join("")}</div></section>` : ""}
+    <section class="bloc"><h2>${j.type === "chant" ? "🙌 Comment l'animer" : "📋 Déroulement"}</h2>${list(j.deroulement, "ol")}</section>
     ${sections}
     ${j.variantes && j.variantes.length ? `<section class="bloc"><h2>🔀 Variantes</h2>${list(j.variantes)}</section>` : ""}
     ${j.conseils && j.conseils.length ? `<section class="bloc"><h2>💡 Conseils d'anim'</h2>${list(j.conseils)}</section>` : ""}
@@ -184,7 +199,8 @@ function texteWhatsApp(j) {
   L.push(`${j.moment === "veillee" ? "🌙" : "☀️"} ${MOMENTS[j.moment]} · ${j.lieu === "exterieur" ? "🌳" : "🏠"} ${LIEUX[j.lieu]}`);
   L.push(`🎂 ${ageTxt(j.age)} · 👥 ${joueursTxt(j.joueurs)} · ⏱ ${dureeTxt(j.duree)}`, "");
   if (j.materiel && j.materiel.length) { L.push("🎒 *Matériel*"); j.materiel.forEach(m => L.push("• " + m)); L.push(""); }
-  L.push("📋 *Déroulement*"); j.deroulement.forEach((d, i) => L.push(`${i + 1}. ${d}`)); L.push("");
+  if (j.paroles) { L.push("🎤 *Paroles*"); j.paroles.forEach(l => L.push(l ? "_" + l + "_" : "")); L.push(""); }
+  L.push(j.type === "chant" ? "🙌 *Comment l'animer*" : "📋 *Déroulement*"); j.deroulement.forEach((d, i) => L.push(`${i + 1}. ${d}`)); L.push("");
   (j.sections || []).forEach(s => { L.push(`*${s.titre}*`); if (s.texte) L.push(s.texte); (s.items || []).forEach(x => L.push("• " + x)); L.push(""); });
   if (j.variantes && j.variantes.length) { L.push("🔀 *Variantes*"); j.variantes.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.conseils && j.conseils.length) { L.push("💡 *Conseils*"); j.conseils.forEach(v => L.push("• " + v)); L.push(""); }
@@ -195,7 +211,7 @@ function texteWhatsApp(j) {
 
 /* Image PNG de la fiche, dessinée directement (sans outil externe, marche hors ligne) */
 const COULEURS_CAT = { "brise-glace": "#5ccfff", "sportif": "#ff5b5b", "grand-jeu": "#33c26b", "calme": "#8fb3ff", "expression": "#ff6fb1",
-  "deduction": "#a77bff", "musique": "#ff9a3c", "cooperation": "#a6e05a", "jeu-tele": "#ffd02b", "enquete": "#c08bff", "nature": "#7cc96b", "creatif": "#ff8fa3" };
+  "deduction": "#a77bff", "musique": "#ff9a3c", "cooperation": "#a6e05a", "jeu-tele": "#ffd02b", "enquete": "#c08bff", "nature": "#7cc96b", "creatif": "#ff8fa3", "pjpc": "#f9a8d4" };
 
 async function dessinerFiche(j) {
   try { await document.fonts.ready; } catch (e) { }
@@ -281,7 +297,12 @@ async function dessinerFiche(j) {
   y += 56;
 
   if (j.materiel && j.materiel.length) { titreSection("🎒 Matériel"); liste(j.materiel); }
-  titreSection("📋 Déroulement"); liste(j.deroulement, true);
+  if (j.paroles) {
+    titreSection("🎤 Paroles"); y += 8;
+    j.paroles.forEach(l => { if (!l) { y += 18; return; } paragraphe(l, M + 24, 29, "#2b2f3a", LARG - 48, false, 1.38); });
+    y += 10;
+  }
+  titreSection(j.type === "chant" ? "🙌 Comment l'animer" : "📋 Déroulement"); liste(j.deroulement, true);
   (j.sections || []).forEach(s => { titreSection(s.titre); if (s.texte) paragraphe(s.texte, M, 27, "#2b2f3a", LARG); if (s.items) liste(s.items); });
   if (j.variantes && j.variantes.length) { titreSection("🔀 Variantes"); liste(j.variantes); }
   if (j.conseils && j.conseils.length) { titreSection("💡 Conseils d'anim'"); liste(j.conseils); }

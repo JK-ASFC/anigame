@@ -10,12 +10,12 @@ Le site s'utilise dans le navigateur et s'installe comme une application sur And
 
 | Partie | Description |
 |---|---|
-| 📚 **Banque de jeux** | 166 fiches de jeux, avec recherche et filtres (catégorie, activité/veillée, intérieur/extérieur, âge, nombre de joueurs). Les jeux complexes (loup-garou, murder party, Fort Boyard…) ont des explications détaillées. |
+| 📚 **Banque de jeux** | 278 fiches (jeux et chants), avec recherche et filtres : catégorie, activité ou veillée, intérieur ou extérieur, tranche d'âge (3-6, 6-10, 8-12, 12-14, 14-17 ans), nombre de joueurs, jeux ou chants. Les jeux complexes (loup-garou, murder party, Fort Boyard…) ont des explications détaillées. |
 | 🖨️ **Fiches à imprimer ou à partager** | Chaque fiche s'imprime en A4 ou s'enregistre en PDF, s'envoie sur WhatsApp (texte mis en forme) ou s'exporte en image. Le bouton « Imprimer ces fiches » crée un livret avec tous les jeux filtrés. |
 | 🎮 **Jeux en ligne** | Tableau des scores (2 à 8 équipes), tirage d'équipes, tireur de lettres et de mots avec chrono, et bientôt le **Burger Quiz**. |
 | ➕ **Proposer un jeu** | Formulaire qui génère la fiche à ajouter à la banque. |
 
-Les 12 catégories sont : Brise-glace, Sportif, Grand jeu, Calme & réflexion, Expression & théâtre, Déduction & rôles, Musique, Coopération, Jeu télé, Enquête & escape, Nature & sciences, Manuel & créatif.
+Les 13 catégories sont : Brise-glace, Sportif, Grand jeu, Calme & réflexion, Expression & théâtre, Déduction & rôles, Musique, Coopération, Jeu télé, Enquête & escape, Nature & sciences, Manuel & créatif, Petits jeux, petits chants (PJPC).
 
 ## Installer l'application
 
@@ -44,6 +44,8 @@ anigame/
 ├── data/jeux.js            ⭐ Fiches de jeux de base
 ├── data/jeux-drive.js      Fiches tirées du Drive LudoVALT (règles réécrites)
 ├── data/jeux-web.js        Jeux classiques de colo (repérés sur le web)
+├── data/jeux-ages.js        Jeux ajoutés pour équilibrer les tranches d'âge
+├── data/pjpc.js            Petits jeux, petits chants (jeux sans matériel + chants)
 ├── data/jeux-details.js    Explications détaillées (rôles, scripts, exemples)
 ├── imprimer.html           Livret de fiches à imprimer
 ├── en-ligne/               Jeux et outils jouables
