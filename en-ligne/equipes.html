@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tirage d'équipes – AniGame</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#ff6b35">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AniGame">
+  <script src="../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">Ani<span>Game</span></a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="../index.html"><span class="ico" aria-hidden="true">📚</span> <span class="long">Banque de jeux</span><span class="court">Jeux</span></a>
+        <a href="../en-ligne/" aria-current="page"><span class="ico" aria-hidden="true">🎮</span> <span class="long">Jeux en ligne</span><span class="court">En ligne</span></a>
+        <a href="../contribuer.html"><span class="ico" aria-hidden="true">➕</span> <span class="long">Proposer un jeu</span><span class="court">Proposer</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>🎲 Tirage d'équipes</h1>
+    <div class="panel">
+      <label for="noms"><b>Prénoms</b> (un par ligne ou séparés par des virgules)</label>
+      <textarea id="noms" placeholder="Léa&#10;Nathan&#10;Inès&#10;…"></textarea>
+      <div class="row" style="margin-top:.8rem">
+        <label for="nb"><b>Nombre d'équipes</b></label>
+        <input type="number" id="nb" min="2" max="12" value="2" style="width:5rem">
+        <button class="btn" id="go">🎲 Tirer au sort</button>
+        <span class="count" id="info"></span>
+      </div>
+    </div>
+    <section class="teams" id="res"></section>
+  </main>
+  <script src="../assets/app.js"></script>
+  <script>
+    const COULEURS = ["#e63946", "#2a9d8f", "#f4a261", "#5a4fcf", "#f77f00", "#b5179e", "#457b9d", "#43aa8b", "#d62828", "#1b998b", "#6a4c93", "#ff595e"];
+    const ta = document.getElementById("noms");
+    ta.value = stockLire("noms", "");
+    const lire = () => ta.value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    const maj = () => { document.getElementById("info").textContent = lire().length + " participants"; stockEcrire("noms", ta.value); };
+    ta.oninput = maj; maj();
+    document.getElementById("go").onclick = () => {
+      const noms = melanger(lire());
+      const n = Math.max(2, Math.min(12, +document.getElementById("nb").value || 2));
+      const eq = Array.from({ length: n }, () => []);
+      noms.forEach((p, i) => eq[i % n].push(p));
+      document.getElementById("res").innerHTML = eq.map((e, i) => `
+        <div class="team" style="--c:${COULEURS[i]}">
+          <h3>Équipe ${i + 1} <span class="count">(${e.length})</span></h3>
+          <ul>${e.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+        </div>`).join("");
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Proposer un jeu – AniGame</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#ff6b35">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AniGame">
+  <script src="assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">Ani<span>Game</span></a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="index.html"><span class="ico" aria-hidden="true">📚</span> <span class="long">Banque de jeux</span><span class="court">Jeux</span></a>
+        <a href="en-ligne/"><span class="ico" aria-hidden="true">🎮</span> <span class="long">Jeux en ligne</span><span class="court">En ligne</span></a>
+        <a href="contribuer.html" aria-current="page"><span class="ico" aria-hidden="true">➕</span> <span class="long">Proposer un jeu</span><span class="court">Proposer</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>➕ Proposer un jeu</h1>
+    <p class="lead">Tu as un jeu qui marche à tous les coups ? Remplis la fiche : elle génère le texte à envoyer ou à coller dans le site.</p>
+    <form class="panel" id="f" style="display:grid;gap:.8rem">
+      <label><b>Nom du jeu</b><input type="text" name="nom" required></label>
+      <div class="row">
+        <label><b>Catégorie</b><br><select name="categorie" id="cat"></select></label>
+        <label><b>Moment</b><br><select name="moment"><option value="activite">Activité</option><option value="veillee">Veillée</option><option value="les-deux">Les deux</option></select></label>
+        <label><b>Lieu</b><br><select name="lieu"><option value="interieur">Intérieur</option><option value="exterieur">Extérieur</option><option value="les-deux">Les deux</option></select></label>
+        <label><b>Énergie</b><br><select name="energie"><option value="calme">Calme</option><option value="moyen">Moyen</option><option value="intense">Intense</option></select></label>
+      </div>
+      <div class="row">
+        <label><b>Âge min</b><input type="number" name="ageMin" value="8" min="3" max="25"></label>
+        <label><b>Âge max</b><input type="number" name="ageMax" value="17" min="3" max="25"></label>
+        <label><b>Joueurs min</b><input type="number" name="jMin" value="6" min="1"></label>
+        <label><b>Joueurs max</b><input type="number" name="jMax" value="30" min="1"></label>
+        <label><b>Durée (min)</b><input type="number" name="duree" value="30" min="0"></label>
+      </div>
+      <label><b>But du jeu</b> (une phrase)<input type="text" name="but" required></label>
+      <label><b>Matériel</b> (un par ligne)<textarea name="materiel"></textarea></label>
+      <label><b>Déroulement</b> (une étape par ligne)<textarea name="deroulement" required></textarea></label>
+      <label><b>Variantes</b> (une par ligne)<textarea name="variantes"></textarea></label>
+      <label><b>Conseils d'anim'</b> (un par ligne)<textarea name="conseils"></textarea></label>
+      <label><b>Sécurité</b><input type="text" name="securite"></label>
+      <div class="row"><button class="btn" type="submit">Générer la fiche</button></div>
+    </form>
+    <section class="panel" id="sortie" hidden>
+      <h2 style="margin-top:0">Ta fiche est prête</h2>
+      <p>Copie ce bloc et colle-le dans <code>data/jeux.js</code>, ou envoie-le à l'équipe AniGame.</p>
+      <textarea id="code" readonly style="min-height:260px;font-family:monospace;font-size:.85rem"></textarea>
+      <div class="row" style="margin-top:.6rem"><button class="btn" type="button" id="copier">📋 Copier</button></div>
+    </section>
+  </main>
+  <footer>AniGame – fait par des animateurs, pour des animateurs.</footer>
+  <script src="data/jeux.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    const cat = document.getElementById("cat");
+    Object.entries(CATEGORIES).forEach(([k, v]) => cat.add(new Option(v.emoji + " " + v.nom, k)));
+    const lignes = s => s.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const slug = s => sansAccent(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    document.getElementById("f").onsubmit = e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      const jeu = {
+        id: slug(d.nom), nom: d.nom.trim(), categorie: d.categorie, moment: d.moment, lieu: d.lieu,
+        age: [+d.ageMin, +d.ageMax], joueurs: [+d.jMin, +d.jMax], duree: +d.duree, energie: d.energie,
+        materiel: lignes(d.materiel), but: d.but.trim(), deroulement: lignes(d.deroulement),
+        variantes: lignes(d.variantes), conseils: lignes(d.conseils), securite: d.securite.trim()
+      };
+      document.getElementById("code").value = JSON.stringify(jeu, null, 2) + ",";
+      const s = document.getElementById("sortie"); s.hidden = false; s.scrollIntoView({ behavior: "smooth" });
+    };
+    document.getElementById("copier").onclick = async () => {
+      const t = document.getElementById("code");
+      try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand("copy"); }
+      document.getElementById("copier").textContent = "✔ Copié";
+    };
+  </script>
+</body>
+</html>

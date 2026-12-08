@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lettres, mots & chrono – AniGame</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#ff6b35">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AniGame">
+  <script src="../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">Ani<span>Game</span></a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="../index.html"><span class="ico" aria-hidden="true">📚</span> <span class="long">Banque de jeux</span><span class="court">Jeux</span></a>
+        <a href="../en-ligne/" aria-current="page"><span class="ico" aria-hidden="true">🎮</span> <span class="long">Jeux en ligne</span><span class="court">En ligne</span></a>
+        <a href="../contribuer.html"><span class="ico" aria-hidden="true">➕</span> <span class="long">Proposer un jeu</span><span class="court">Proposer</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>🔤 Lettres, mots & chrono</h1>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Tirer une lettre (petit bac)</h2>
+      <div class="display" id="lettre">?</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn big" id="btnLettre">Tirer une lettre</button>
+        <label><input type="checkbox" id="sansRares" checked> Sans K, Q, W, X, Y, Z</label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Tirer un mot (mime, dessin, Time's Up)</h2>
+      <div class="row">
+        <label for="theme"><b>Thème</b></label>
+        <select id="theme"></select>
+      </div>
+      <div class="display word" id="mot">…</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn big" id="btnMot">Mot suivant</button>
+        <button class="btn secondary" id="cacher">🙈 Cacher</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Chrono</h2>
+      <div class="display timer" id="chrono">0:30</div>
+      <div class="row" style="justify-content:center">
+        <button class="btn secondary" data-s="30">30 s</button>
+        <button class="btn secondary" data-s="60">1 min</button>
+        <button class="btn secondary" data-s="120">2 min</button>
+        <button class="btn secondary" data-s="300">5 min</button>
+        <button class="btn big" id="start">▶ Go</button>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/app.js"></script>
+  <script>
+    // Lettres
+    const RARES = "KQWXYZ";
+    document.getElementById("btnLettre").onclick = () => {
+      let a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      if (document.getElementById("sansRares").checked) a = a.filter(l => !RARES.includes(l));
+      document.getElementById("lettre").textContent = a[Math.floor(Math.random() * a.length)];
+    };
+
+    // Mots
+    const MOTS = {
+      "Actions à mimer": ["Se brosser les dents", "Faire du ski", "Promener un chien têtu", "Monter une tente", "Pêcher un poisson", "Faire une crêpe", "Se faire piquer par une guêpe", "Changer une couche", "Jouer de la batterie", "Prendre un selfie", "Danser le tango", "Escalader une montagne", "Se réveiller en retard", "Traire une vache", "Faire du karaté"],
+      "Animaux": ["Girafe", "Pingouin", "Kangourou", "Escargot", "Pieuvre", "Paresseux", "Flamant rose", "Crocodile", "Chauve-souris", "Hérisson", "Dauphin", "Marmotte", "Caméléon", "Gorille", "Coq"],
+      "Métiers": ["Pompier", "Chirurgien", "Boulanger", "Astronaute", "Plombier", "Coiffeur", "Arbitre", "Magicien", "Policier", "Facteur", "Dentiste", "Pilote d'avion", "Jardinier", "Chef d'orchestre", "Maître-nageur"],
+      "Objets": ["Parapluie", "Aspirateur", "Brosse à dents", "Trampoline", "Boussole", "Tire-bouchon", "Lampe frontale", "Grille-pain", "Sac de couchage", "Trottinette", "Télécommande", "Ventilateur", "Montgolfière", "Hamac", "Sablier"],
+      "Colo": ["Veillée", "Sac de couchage", "Moniteur", "Feu de camp", "Lampe torche", "Rangement de chambre", "Courrier des parents", "Douche froide", "Randonnée", "Pique-nique", "Boum", "Tente", "Lit superposé", "Goûter", "Bus du départ"],
+      "Mots pour chanter": ["Amour", "Soleil", "Nuit", "Danser", "Cœur", "Mer", "Rêve", "Ciel", "Toujours", "Ville", "Fête", "Pluie", "Feu", "Été", "Liberté"]
+    };
+    const sel = document.getElementById("theme");
+    Object.keys(MOTS).forEach(t => sel.add(new Option(t, t)));
+    let pile = [];
+    sel.onchange = () => { pile = []; document.getElementById("mot").textContent = "…"; };
+    document.getElementById("btnMot").onclick = () => {
+      if (!pile.length) pile = melanger(MOTS[sel.value]);
+      const m = document.getElementById("mot");
+      m.textContent = pile.pop(); m.style.visibility = "visible";
+    };
+    document.getElementById("cacher").onclick = () => {
+      const m = document.getElementById("mot");
+      m.style.visibility = m.style.visibility === "hidden" ? "visible" : "hidden";
+    };
+
+    // Chrono
+    let total = 30, reste = 30, t = null;
+    const aff = document.getElementById("chrono"), start = document.getElementById("start");
+    const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    const show = () => { aff.textContent = fmt(reste); aff.classList.toggle("done", reste === 0); };
+    const stop = () => { clearInterval(t); t = null; start.textContent = "▶ Go"; };
+    document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { stop(); total = reste = +b.dataset.s; show(); });
+    start.onclick = () => {
+      if (t) return stop();
+      if (reste === 0) reste = total;
+      start.textContent = "⏸ Pause";
+      t = setInterval(() => { reste--; show(); if (reste <= 0) { stop(); bip(); } }, 1000);
+    };
+    show();
+  </script>
+</body>
+</html>

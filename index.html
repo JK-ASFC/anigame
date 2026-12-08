@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AniGame – La banque de jeux des animateurs</title>
+  <meta name="description" content="Règles de jeux d'animation pour colos et centres de loisirs, classées par catégorie, âge et moment (activité ou veillée), et jeux jouables en ligne.">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#ff6b35">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AniGame">
+  <script src="assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">Ani<span>Game</span></a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="index.html" aria-current="page"><span class="ico" aria-hidden="true">📚</span> <span class="long">Banque de jeux</span><span class="court">Jeux</span></a>
+        <a href="en-ligne/"><span class="ico" aria-hidden="true">🎮</span> <span class="long">Jeux en ligne</span><span class="court">En ligne</span></a>
+        <a href="contribuer.html"><span class="ico" aria-hidden="true">➕</span> <span class="long">Proposer un jeu</span><span class="court">Proposer</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>La banque de jeux des animateurs</h1>
+    <p class="lead">Des règles claires, prêtes à l'emploi, pour tes activités et tes veillées. Filtre selon ton groupe et trouve le bon jeu en 10 secondes.</p>
+
+    <section class="filters" aria-label="Filtres">
+      <input type="search" id="q" placeholder="🔍 Rechercher un jeu, du matériel… (ex. « ballon », « pelote »)">
+      <div class="chips" id="cats" role="group" aria-label="Catégories"></div>
+      <div class="filter-row">
+        <label for="moment">Moment</label>
+        <select id="moment">
+          <option value="">Tous</option>
+          <option value="activite">Activité</option>
+          <option value="veillee">Veillée</option>
+        </select>
+        <label for="lieu">Lieu</label>
+        <select id="lieu">
+          <option value="">Tous</option>
+          <option value="interieur">Intérieur</option>
+          <option value="exterieur">Extérieur</option>
+        </select>
+        <label for="age">Âge</label>
+        <select id="age">
+          <option value="">Tous</option>
+          <option value="6">6 ans</option><option value="8">8 ans</option><option value="10">10 ans</option>
+          <option value="12">12 ans</option><option value="14">14 ans</option><option value="16">16 ans</option>
+        </select>
+        <label for="joueurs">Joueurs</label>
+        <select id="joueurs">
+          <option value="">Tous</option>
+          <option value="6">6</option><option value="10">10</option><option value="15">15</option>
+          <option value="20">20</option><option value="30">30</option><option value="45">45+</option>
+        </select>
+        <button class="chip" id="reset" type="button">✖ Réinitialiser</button>
+        <span class="count" id="count"></span>
+      </div>
+    </section>
+
+    <section class="grid" id="results" aria-live="polite"></section>
+  </main>
+
+  <footer>AniGame – fait par des animateurs, pour des animateurs. <a href="contribuer.html">Ajoute ton jeu !</a></footer>
+
+  <script src="data/jeux.js"></script>
+  <script src="assets/app.js"></script>
+  <script>initBanque();</script>
+</body>
+</html>
