@@ -30,7 +30,7 @@ function sansAccent(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 
 /* ---------- Page d'accueil : banque filtrable ---------- */
 function initBanque() {
-  const jeux = window.JEUX || [];
+  let jeux = window.JEUX || [];
   const $ = id => document.getElementById(id);
   const state = { q: "", cat: "", moment: "", lieu: "", age: "", joueurs: "" };
 
@@ -100,12 +100,17 @@ function initBanque() {
       </a>`).join("") : `<p class="empty">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`;
   }
   render();
+  if (window.DB) DB.jeux().then(liste => {
+    if (liste.length) { jeux = liste; window.JEUX = liste; render(); const n = document.getElementById("nbJeux"); if (n) n.textContent = "🎲 " + liste.length + " jeux"; }
+  }).catch(() => { /* hors ligne : on garde la liste intégrée */ });
 }
 
 /* ---------- Fiche d'un jeu ---------- */
-function initFiche() {
+async function initFiche() {
   const id = new URLSearchParams(location.search).get("id");
-  const j = (window.JEUX || []).find(x => x.id === id);
+  let j = null;
+  if (window.DB) { try { j = await DB.jeu(id); } catch (e) { } }
+  if (!j) j = (window.JEUX || []).find(x => x.id === id);
   const el = document.getElementById("fiche");
   if (!j) { el.innerHTML = `<p class="empty">Jeu introuvable. <a href="index.html">Retour à la banque</a></p>`; return; }
   document.title = j.nom + " – AniGame";

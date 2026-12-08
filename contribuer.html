@@ -53,18 +53,21 @@
       <label><b>Variantes</b> (une par ligne)<textarea name="variantes"></textarea></label>
       <label><b>Conseils d'anim'</b> (un par ligne)<textarea name="conseils"></textarea></label>
       <label><b>Sécurité</b><input type="text" name="securite"></label>
-      <div class="row"><button class="btn" type="submit">Générer la fiche</button></div>
+      <label><b>Ton prénom</b> (facultatif)<input type="text" name="auteur" maxlength="80"></label>
+      <div class="row"><button class="btn big" type="submit">📮 Envoyer mon jeu</button></div>
     </form>
     <section class="panel" id="sortie" hidden>
-      <h2 style="margin-top:0">Ta fiche est prête</h2>
-      <p>Copie ce bloc et colle-le dans <code>data/jeux.js</code>, ou envoie-le à l'équipe AniGame.</p>
+      <h2 style="margin-top:0" id="titreSortie">Ta fiche est prête</h2>
+      <p id="msgSortie"></p>
+      <details><summary>Voir la fiche au format code</summary>
       <textarea id="code" readonly style="min-height:260px;font-family:monospace;font-size:.85rem"></textarea>
-      <div class="row" style="margin-top:.6rem"><button class="btn" type="button" id="copier">📋 Copier</button></div>
+      <div class="row" style="margin-top:.6rem"><button class="btn secondary" type="button" id="copier">📋 Copier</button></div></details>
     </section>
   </main>
   <footer>AniGame – fait par des animateurs, pour des animateurs.</footer>
   <script src="data/jeux.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/db.js"></script>
   <script>
     const cat = document.getElementById("cat");
     Object.entries(CATEGORIES).forEach(([k, v]) => cat.add(new Option(v.emoji + " " + v.nom, k)));
@@ -80,7 +83,19 @@
         variantes: lignes(d.variantes), conseils: lignes(d.conseils), securite: d.securite.trim()
       };
       document.getElementById("code").value = JSON.stringify(jeu, null, 2) + ",";
-      const s = document.getElementById("sortie"); s.hidden = false; s.scrollIntoView({ behavior: "smooth" });
+      const s = document.getElementById("sortie"), btn = e.target.querySelector("[type=submit]");
+      btn.disabled = true; btn.textContent = "Envoi…";
+      DB.proposer(jeu, (d.auteur || "").trim())
+        .then(() => {
+          document.getElementById("titreSortie").textContent = "🎉 Merci, ton jeu est envoyé !";
+          document.getElementById("msgSortie").textContent = "Il sera ajouté à la banque après une petite relecture.";
+          e.target.reset();
+        })
+        .catch(() => {
+          document.getElementById("titreSortie").textContent = "😕 Envoi impossible pour le moment";
+          document.getElementById("msgSortie").textContent = "Pas de connexion ? Copie la fiche ci-dessous et envoie-la plus tard.";
+        })
+        .finally(() => { btn.disabled = false; btn.textContent = "📮 Envoyer mon jeu"; s.hidden = false; s.scrollIntoView({ behavior: "smooth" }); });
     };
     document.getElementById("copier").onclick = async () => {
       const t = document.getElementById("code");

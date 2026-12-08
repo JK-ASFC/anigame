@@ -39,19 +39,22 @@
       <button class="btn secondary" id="raz">↺ Remettre à zéro</button>
       <button class="btn secondary" id="plein">⛶ Plein écran</button>
     </div>
-    <p class="count">Clique sur un nom d'équipe pour le modifier. Les scores restent enregistrés si tu recharges la page.</p>
+    <div id="salle"></div>
+    <p class="count">Clique sur un nom d'équipe pour le modifier.</p>
     <section class="score-board" id="board"></section>
   </main>
   <script src="../assets/app.js"></script>
+  <script src="../assets/db.js"></script>
   <script>
-    const COULEURS = ["#e63946", "#f4a261", "#2a9d8f", "#5a4fcf", "#f77f00", "#b5179e", "#457b9d", "#43aa8b"];
+    const COULEURS = ["#ff4d4d", "#ffd02b", "#33c26b", "#2f8df5", "#ff8c2b", "#ff6fb1", "#9a63ff", "#5ccfff"];
     const NOMS = ["Ketchup", "Mayo", "Moutarde", "Barbecue", "Curry", "Samouraï", "Harissa", "Andalouse"];
-    let etat = stockLire("scores", { equipes: NOMS.slice(0, 2).map(n => ({ nom: n, pts: 0 })) });
+    let etat = { equipes: NOMS.slice(0, 2).map(n => ({ nom: n, pts: 0 })) };
     const nb = document.getElementById("nb"), pas = document.getElementById("pas"), board = document.getElementById("board");
     for (let i = 2; i <= 8; i++) nb.add(new Option(i, i));
-    nb.value = etat.equipes.length;
+    let sauver = () => { };
 
     function draw() {
+      nb.value = etat.equipes.length;
       board.innerHTML = "";
       etat.equipes.forEach((e, i) => {
         const d = document.createElement("div");
@@ -59,23 +62,34 @@
         d.innerHTML = `<input aria-label="Nom de l'équipe" value="${esc(e.nom)}">
           <div class="pts">${e.pts}</div>
           <div class="row"><button aria-label="Retirer des points">−</button><button aria-label="Ajouter des points">+</button></div>`;
-        d.querySelector("input").oninput = ev => { e.nom = ev.target.value; stockEcrire("scores", etat); };
+        d.querySelector("input").oninput = ev => { e.nom = ev.target.value; sauver(); };
         const [moins, plus] = d.querySelectorAll("button");
-        moins.onclick = () => { e.pts -= +pas.value; stockEcrire("scores", etat); draw(); };
-        plus.onclick = () => { e.pts += +pas.value; stockEcrire("scores", etat); draw(); };
+        moins.onclick = () => { e.pts -= +pas.value; draw(); sauver(); };
+        plus.onclick = () => { e.pts += +pas.value; draw(); sauver(); };
         board.appendChild(d);
       });
     }
     nb.onchange = () => {
       const n = +nb.value;
       while (etat.equipes.length < n) etat.equipes.push({ nom: NOMS[etat.equipes.length], pts: 0 });
-      etat.equipes.length = n; stockEcrire("scores", etat); draw();
+      etat.equipes.length = n; draw(); sauver();
     };
     document.getElementById("raz").onclick = () => {
-      if (confirm("Remettre tous les scores à zéro ?")) { etat.equipes.forEach(e => e.pts = 0); stockEcrire("scores", etat); draw(); }
+      if (confirm("Remettre tous les scores à zéro ?")) { etat.equipes.forEach(e => e.pts = 0); draw(); sauver(); }
     };
     document.getElementById("plein").onclick = () => document.documentElement.requestFullscreen?.();
     draw();
+
+    brancherSalle({
+      type: "scores",
+      zone: document.getElementById("salle"),
+      lire: () => etat,
+      appliquer: data => {
+        if (!data || !Array.isArray(data.equipes)) return;
+        const focus = document.activeElement && document.activeElement.tagName === "INPUT";
+        etat = data; if (!focus) draw(); else board.querySelectorAll(".pts").forEach((p, i) => p.textContent = etat.equipes[i]?.pts ?? 0);
+      }
+    }).then(f => sauver = f);
   </script>
 </body>
 </html>

@@ -55,6 +55,26 @@ anigame/
 └── sw.js                   Mode hors ligne
 ```
 
+## Base de données (Supabase, offre gratuite)
+
+Le site est relié à une base Supabase (projet `anigame`, hébergé à Paris). Le fichier `data/jeux.js` sert de copie de secours quand il n'y a pas de réseau.
+
+| Table | Rôle | Ce que le public peut faire |
+|---|---|---|
+| `jeux` | La banque de jeux | Lire les jeux publiés |
+| `propositions` | Jeux envoyés depuis « Proposer un jeu » | Envoyer, sans pouvoir relire |
+| `salles` | Scores et tirages d'équipes partagés par code | Lire et écrire une salle seulement s'il connaît son code (fonctions `lire_salle` / `sauver_salle`) |
+
+Pour **valider un jeu proposé** :
+
+1. Ouvrir le projet sur supabase.com, puis **Table Editor → propositions** pour relire le jeu.
+2. Dans **SQL Editor**, lancer `select publier_proposition('<id de la proposition>');`. Le jeu apparaît aussitôt sur le site.
+3. Pour refuser un jeu : `update propositions set statut = 'refuse' where id = '<id>';`
+
+Pour **modifier ou masquer un jeu**, passer par **Table Editor → jeux** (colonne `publie` à `false` pour le masquer).
+
+> ⚠️ L'offre gratuite met le projet en pause après 7 jours sans aucune visite. On le réveille d'un clic depuis le tableau de bord Supabase.
+
 ## Ajouter un jeu
 
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) et le modèle [docs/modele-jeu.md](docs/modele-jeu.md).

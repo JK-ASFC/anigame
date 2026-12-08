@@ -41,27 +41,47 @@
         <span class="count" id="info"></span>
       </div>
     </div>
+    <div id="salle"></div>
     <section class="teams" id="res"></section>
   </main>
   <script src="../assets/app.js"></script>
+  <script src="../assets/db.js"></script>
   <script>
-    const COULEURS = ["#e63946", "#2a9d8f", "#f4a261", "#5a4fcf", "#f77f00", "#b5179e", "#457b9d", "#43aa8b", "#d62828", "#1b998b", "#6a4c93", "#ff595e"];
-    const ta = document.getElementById("noms");
-    ta.value = stockLire("noms", "");
+    const COULEURS = ["#ff4d4d", "#2f8df5", "#ffd02b", "#33c26b", "#ff8c2b", "#ff6fb1", "#9a63ff", "#5ccfff", "#a6e05a", "#ff9a3c", "#8fb3ff", "#e0559a"];
+    const ta = document.getElementById("noms"), nbIn = document.getElementById("nb");
+    let tirage = [];
+    let sauver = () => { };
     const lire = () => ta.value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
-    const maj = () => { document.getElementById("info").textContent = lire().length + " participants"; stockEcrire("noms", ta.value); };
-    ta.oninput = maj; maj();
-    document.getElementById("go").onclick = () => {
-      const noms = melanger(lire());
-      const n = Math.max(2, Math.min(12, +document.getElementById("nb").value || 2));
-      const eq = Array.from({ length: n }, () => []);
-      noms.forEach((p, i) => eq[i % n].push(p));
-      document.getElementById("res").innerHTML = eq.map((e, i) => `
-        <div class="team" style="--c:${COULEURS[i]}">
+    const maj = () => { document.getElementById("info").textContent = lire().length + " participants"; };
+    function afficher() {
+      document.getElementById("res").innerHTML = tirage.map((e, i) => `
+        <div class="team" style="--c:${COULEURS[i % COULEURS.length]}">
           <h3>Équipe ${i + 1} <span class="count">(${e.length})</span></h3>
           <ul>${e.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
         </div>`).join("");
+    }
+    ta.oninput = () => { maj(); sauver(); };
+    nbIn.oninput = () => sauver();
+    document.getElementById("go").onclick = () => {
+      const noms = melanger(lire());
+      const n = Math.max(2, Math.min(12, +nbIn.value || 2));
+      tirage = Array.from({ length: n }, () => []);
+      noms.forEach((p, i) => tirage[i % n].push(p));
+      afficher(); sauver();
     };
+    maj();
+    brancherSalle({
+      type: "equipes",
+      zone: document.getElementById("salle"),
+      lire: () => ({ noms: ta.value, nb: +nbIn.value || 2, tirage }),
+      appliquer: d => {
+        if (!d) return;
+        if (document.activeElement !== ta && typeof d.noms === "string") ta.value = d.noms;
+        if (document.activeElement !== nbIn && d.nb) nbIn.value = d.nb;
+        if (Array.isArray(d.tirage)) { tirage = d.tirage; afficher(); }
+        maj();
+      }
+    }).then(f => sauver = f);
   </script>
 </body>
 </html>

@@ -359,3 +359,13 @@ html.app .install-btn { display: none; }
 }
 
 main > p.count { color: var(--craie-dim); }
+
+/* Salle partagée (scores, équipes) */
+.salle { position: relative; background: var(--papier); color: var(--ink); border-radius: 6px; padding: 1rem 1.1rem; margin: 0 0 1.6rem; display: grid; gap: .6rem;
+  box-shadow: 0 9px 0 -4px rgba(0,0,0,.25), 0 14px 28px rgba(0,0,0,.28); }
+.code-salle { font-family: var(--chalk); font-size: 1.9rem; letter-spacing: .25em; background: var(--sol); color: #fff; background-image: var(--grain); padding: 0 .5rem 0 .75rem; border-radius: 6px; vertical-align: middle; }
+.etat { font-weight: 800; font-size: .9rem; margin-left: .4rem; white-space: nowrap; }
+.salle .aide { margin: 0; color: var(--muted); font-size: .9rem; }
+.salle .btn { font-size: .95rem; padding: .5rem 1rem; }
+details summary { cursor: pointer; font-weight: 800; margin: .4rem 0; }
+@media (max-width: 640px) { .salle .row .btn { flex: 1 1 100%; justify-content: center; } }
