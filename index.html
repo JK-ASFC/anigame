@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AniGame – La banque de jeux des animateurs</title>
   <meta name="description" content="Règles de jeux d'animation pour colos et centres de loisirs, classées par catégorie, âge et moment (activité ou veillée), et jeux jouables en ligne.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#ff6b35">
@@ -29,8 +32,15 @@
   </header>
 
   <main class="wrap">
-    <h1>La banque de jeux des animateurs</h1>
-    <p class="lead">Des règles claires, prêtes à l'emploi, pour tes activités et tes veillées. Filtre selon ton groupe et trouve le bon jeu en 10 secondes.</p>
+    <section class="hero">
+      <div>
+        <span class="bulle">👋 Salut l'anim' !</span>
+        <h1>La <span class="surligne">banque de jeux</span> des animateurs</h1>
+        <p class="lead">Des règles claires et prêtes à jouer pour tes activités et tes veillées. Choisis ton groupe, Dédé te trouve le bon jeu en 10 secondes !</p>
+        <div class="stats"><span class="stat" id="nbJeux">🎲 jeux</span><span class="stat">🌙 Spécial veillées</span><span class="stat">📲 Marche hors ligne</span></div>
+      </div>
+      <img class="mascotte" src="assets/icons/mascotte.svg" alt="Dédé, la mascotte d'AniGame">
+    </section>
 
     <section class="filters" aria-label="Filtres">
       <input type="search" id="q" placeholder="🔍 Rechercher un jeu, du matériel… (ex. « ballon », « pelote »)">
@@ -72,6 +82,6 @@
 
   <script src="data/jeux.js"></script>
   <script src="assets/app.js"></script>
-  <script>initBanque();</script>
+  <script>initBanque(); document.getElementById('nbJeux').textContent = '🎲 ' + JEUX.length + ' jeux';</script>
 </body>
 </html>

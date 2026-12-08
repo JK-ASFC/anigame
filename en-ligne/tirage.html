@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lettres, mots & chrono – AniGame</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap">
   <link rel="stylesheet" href="../assets/style.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="theme-color" content="#ff6b35">
@@ -65,12 +68,13 @@
   </main>
   <script src="../assets/app.js"></script>
   <script>
+    const pop = el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
     // Lettres
     const RARES = "KQWXYZ";
     document.getElementById("btnLettre").onclick = () => {
       let a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
       if (document.getElementById("sansRares").checked) a = a.filter(l => !RARES.includes(l));
-      document.getElementById("lettre").textContent = a[Math.floor(Math.random() * a.length)];
+      const L = document.getElementById("lettre"); L.textContent = a[Math.floor(Math.random() * a.length)]; pop(L);
     };
 
     // Mots
@@ -89,7 +93,7 @@
     document.getElementById("btnMot").onclick = () => {
       if (!pile.length) pile = melanger(MOTS[sel.value]);
       const m = document.getElementById("mot");
-      m.textContent = pile.pop(); m.style.visibility = "visible";
+      m.textContent = pile.pop(); m.style.visibility = "visible"; pop(m);
     };
     document.getElementById("cacher").onclick = () => {
       const m = document.getElementById("mot");

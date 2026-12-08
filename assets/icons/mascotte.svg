@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Dédé, la mascotte d'AniGame">
+  <!-- chapeau de fête -->
+  <path d="M100 8 L126 52 H74 Z" fill="#7b5cff" stroke="#2b2d42" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M88 30 L112 30 M82 42 L118 42" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="100" cy="10" r="9" fill="#ff5d8f" stroke="#2b2d42" stroke-width="5"/>
+  <!-- bras -->
+  <path d="M34 118 Q12 104 16 80" fill="none" stroke="#2b2d42" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="16" cy="76" r="9" fill="#fff" stroke="#2b2d42" stroke-width="5"/>
+  <path d="M166 118 Q186 128 186 148" fill="none" stroke="#2b2d42" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="186" cy="152" r="9" fill="#fff" stroke="#2b2d42" stroke-width="5"/>
+  <!-- corps (dé) -->
+  <rect x="32" y="48" width="136" height="136" rx="32" fill="#ffd23f" stroke="#2b2d42" stroke-width="7"/>
+  <rect x="44" y="58" width="112" height="22" rx="11" fill="#fff" opacity=".45"/>
+  <!-- points du dé -->
+  <circle cx="58" cy="160" r="8" fill="#ff6b35"/>
+  <circle cx="142" cy="160" r="8" fill="#ff6b35"/>
+  <!-- yeux -->
+  <ellipse cx="78" cy="106" rx="13" ry="16" fill="#fff" stroke="#2b2d42" stroke-width="5"/>
+  <ellipse cx="122" cy="106" rx="13" ry="16" fill="#fff" stroke="#2b2d42" stroke-width="5"/>
+  <circle cx="81" cy="110" r="7" fill="#2b2d42"/>
+  <circle cx="125" cy="110" r="7" fill="#2b2d42"/>
+  <circle cx="84" cy="106" r="2.5" fill="#fff"/>
+  <circle cx="128" cy="106" r="2.5" fill="#fff"/>
+  <!-- joues -->
+  <ellipse cx="60" cy="132" rx="10" ry="6" fill="#ff5d8f" opacity=".6"/>
+  <ellipse cx="140" cy="132" rx="10" ry="6" fill="#ff5d8f" opacity=".6"/>
+  <!-- sourire -->
+  <path d="M82 134 Q100 156 118 134 Z" fill="#e5501b" stroke="#2b2d42" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M92 144 Q100 150 108 144" fill="#ff8fa3"/>
+</svg>
