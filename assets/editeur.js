@@ -61,6 +61,7 @@ async function initEditeur() {
       <label>Variantes <span class="count">(une par ligne)</span><textarea id="variantes">${esc(versTexte(j.variantes))}</textarea></label>
       <label>Conseils d'anim' <span class="count">(un par ligne)</span><textarea id="conseils">${esc(versTexte(j.conseils))}</textarea></label>
       <label>Sécurité<textarea id="securite" style="min-height:70px">${esc(j.securite || "")}</textarea></label>
+      <label>Lien vers la règle officielle <span class="count">(PDF de l'éditeur ou d'une fédération, facultatif)</span><input type="url" id="regleUrl" placeholder="https://…" value="${esc((j.regle && j.regle.url) || "")}"></label>
       <label>Source <span class="count">(d'où vient l'idée, facultatif)</span><input type="text" id="source" value="${esc(j.source || "")}"></label>
       <div class="row"><button class="btn big" type="submit">💾 Enregistrer</button><a class="btn secondary" href="${id ? "jeu.html?id=" + encodeURIComponent(id) : "index.html"}">Annuler</a></div>
       <p class="count" id="err" style="color:var(--rouge)"></p>
@@ -122,6 +123,7 @@ async function initEditeur() {
       variantes: lignes($e("variantes").value), conseils: lignes($e("conseils").value), securite: $e("securite").value.trim(), source: $e("source").value.trim(),
       paroles: $e("paroles").value.trim() ? $e("paroles").value.replace(/\s+$/, "").split(/\r?\n/).map(s => s.trim()) : [],
       medias, schema: $e("schema").value || null,
+      regle: $e("regleUrl").value.trim() ? { url: $e("regleUrl").value.trim(), source: (j.regle && j.regle.url === $e("regleUrl").value.trim() && j.regle.source) || "Règle officielle" } : null,
       sections: [...zs.querySelectorAll(".section-edit")].map(d => ({ titre: d.querySelector(".sTitre").value.trim(), items: lignes(d.querySelector(".sItems").value) })).filter(s => s.titre && s.items.length)
     };
     if (nouveau.id.length < 2) return $e("err").textContent = "Donne un nom au jeu.";

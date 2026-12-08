@@ -609,3 +609,11 @@ img, video, canvas, svg, table, pre { max-width: 100%; }
 .media-edit input { flex: 1; min-width: 0; }
 .media-edit .btn { padding: .4rem .55rem; }
 @media print { .medias video, .medias audio, .yt { display: none; } .medias-grille { grid-template-columns: repeat(3, 1fr); } .schema svg { max-width: 360px; } }
+
+/* Lien vers la règle officielle */
+.regle-officielle { display: flex; gap: .8rem; align-items: center; text-decoration: none; color: var(--ink); background: #fff7d1; border: 2px solid var(--ink); border-radius: 16px; padding: .75rem 1rem; margin: 1rem 0; box-shadow: 0 4px 0 var(--ink); }
+.regle-officielle > span:first-child { font-size: 1.8rem; }
+.regle-officielle small { display: block; font-weight: 600; opacity: .75; font-size: .82rem; }
+.regle-officielle:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+@media print { .regle-officielle { box-shadow: none; } .regle-officielle::after { content: " " attr(href); font-size: .7rem; word-break: break-all; } }
+.regle-officielle b, .regle-officielle small { color: var(--ink); }

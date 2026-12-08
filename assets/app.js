@@ -291,6 +291,7 @@ function ficheHTML(j, base = "") {
     </div>
     ${j.type === "chant" && !(j.materiel && j.materiel.length) ? "" : `<section class="bloc"><h2>🎒 Matériel</h2>${j.materiel && j.materiel.length ? list(j.materiel) : "<p>Aucun matériel.</p>"}</section>`}
     ${j.paroles ? `<section class="bloc"><h2>🎤 Paroles</h2><div class="paroles">${j.paroles.map(l => l ? `<p>${esc(l)}</p>` : `<p class="saut"></p>`).join("")}</div></section>` : ""}
+    ${j.regle && j.regle.url ? `<a class="regle-officielle" href="${esc(j.regle.url)}" target="_blank" rel="noopener"><span>📄</span><span><b>Règle officielle complète</b><small>${esc(j.regle.source || "Document de l'éditeur")}</small></span></a>` : ""}
     ${sectionsAvant.map(rendreSection).join("")}
     <section class="bloc"><h2>${j.type === "chant" ? "🙌 Comment l'animer" : j.categorie === "societe" ? "🎯 Comment jouer" : "📋 Déroulement"}</h2>${list(j.deroulement, "ol")}</section>
     ${window.schemaHTML ? schemaHTML(j) : ""}
@@ -299,7 +300,7 @@ function ficheHTML(j, base = "") {
     ${j.variantes && j.variantes.length ? `<section class="bloc"><h2>🔀 Variantes</h2>${list(j.variantes)}</section>` : ""}
     ${j.conseils && j.conseils.length ? `<section class="bloc"><h2>💡 Conseils d'anim'</h2>${list(j.conseils)}</section>` : ""}
     ${j.securite ? `<section class="bloc"><h2>🛟 Sécurité</h2><p class="securite">${esc(j.securite)}</p></section>` : ""}
-    ${j.source ? `<p class="source">📚 ${esc(j.source)}</p>` : ""}
+    ${j.source ? `<p class="source">📚 ${esc(j.source)}${j.categorie === "societe" ? " · Résumé écrit par AniGame : pour un point de détail, la règle officielle de la boîte fait foi." : ""}</p>` : ""}
     <p class="pied-fiche">AniGame · la banque de jeux des animateurs/ices · jk-asfc.github.io/anigame</p>`;
 }
 
@@ -318,6 +319,7 @@ function texteWhatsApp(j) {
   if (j.variantes && j.variantes.length) { L.push("🔀 *Variantes*"); j.variantes.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.conseils && j.conseils.length) { L.push("💡 *Conseils*"); j.conseils.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.securite) { L.push("🛟 *Sécurité*", j.securite, ""); }
+  if (j.regle && j.regle.url) { L.push("📄 *Règle officielle* : " + j.regle.url, ""); }
   if (j.medias && j.medias.length) { L.push("🎬 *Médias*"); j.medias.forEach(m => L.push("• " + (m.titre ? m.titre + " : " : "") + m.url)); L.push(""); }
   L.push("👉 Fiche complète : " + location.origin + location.pathname.replace(/[^/]*$/, "") + "jeu.html?id=" + j.id);
   return L.join("\n");

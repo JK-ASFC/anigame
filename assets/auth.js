@@ -38,7 +38,7 @@ const Auth = window.Auth = (() => {
     age_min: j.age[0], age_max: j.age[1], joueurs_min: j.joueurs[0], joueurs_max: j.joueurs[1], duree: j.duree || 0, energie: j.energie,
     materiel: j.materiel || [], but: j.but, deroulement: j.deroulement || [], variantes: j.variantes || [], conseils: j.conseils || [],
     securite: j.securite || "", type: j.type || "jeu", famille: j.famille || null, sections: j.sections && j.sections.length ? j.sections : null,
-    paroles: j.paroles && j.paroles.length ? j.paroles : null, source: j.source || null, medias: j.medias || [], schema: j.schema || null, edite: true, supprime: false, publie: true
+    paroles: j.paroles && j.paroles.length ? j.paroles : null, source: j.source || null, medias: j.medias || [], schema: j.schema || null, regle_url: j.regle && j.regle.url || null, regle_source: j.regle && j.regle.source || null, edite: true, supprime: false, publie: true
   });
 
   /* Images : redimensionnées (1600 px max) et compressées avant l'envoi pour économiser la place */

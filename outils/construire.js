@@ -6,10 +6,12 @@
  */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const racine = path.join(__dirname, "..");
-const SOURCES = ["jeux", "jeux-drive", "jeux-web", "jeux-ages", "pjpc", "jeux-complements", "jeux-nextanim", "societe", "societe-2", "jeux-details"];
+const SOURCES = ["jeux", "jeux-drive", "jeux-web", "jeux-ages", "pjpc", "jeux-complements", "jeux-nextanim", "societe", "societe-2", "jeux-details", "regles-officielles"];
 const ctx = { window: { JEUX: [] } }; vm.createContext(ctx);
 for (const f of SOURCES) vm.runInContext(fs.readFileSync(path.join(racine, "data", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
 const W = ctx.window, J = W.JEUX;
+// liens vers les règles officielles
+for (const [id, r] of Object.entries(W.REGLES_OFFICIELLES || {})) { const j = J.find(x => x.id === id); if (!j) throw new Error("Règle officielle pour un jeu inconnu : " + id); j.regle = r; }
 
 // contrôle : identifiants uniques et champs obligatoires
 const vus = new Set();
