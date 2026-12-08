@@ -30,7 +30,7 @@ async function initEditeur() {
       <div class="row">
         <label>Catégorie<select id="categorie">${opt(CATEGORIES, j.categorie)}</select></label>
         <label id="zFamille">Famille<select id="famille">${(window.FAMILLES_SOCIETE || []).map(f => `<option value="${f.cle}" ${f.cle === j.famille ? "selected" : ""}>${f.emoji} ${f.nom}</option>`).join("")}</select></label>
-        <label>Type<select id="type"><option value="jeu" ${j.type !== "chant" ? "selected" : ""}>Jeu</option><option value="chant" ${j.type === "chant" ? "selected" : ""}>🎤 Chant</option></select></label>
+        <label>Type<select id="type"><option value="jeu" ${!["chant", "conte"].includes(j.type) ? "selected" : ""}>Jeu</option><option value="chant" ${j.type === "chant" ? "selected" : ""}>🎤 Chant</option><option value="conte" ${j.type === "conte" ? "selected" : ""}>📖 Conte</option></select></label>
         <label>Moment<select id="moment">${opt(MOMENTS, j.moment)}</select></label>
         <label>Lieu<select id="lieu">${opt(LIEUX, j.lieu)}</select></label>
         <label>Énergie<select id="energie">${opt(ENERGIES, j.energie)}</select></label>

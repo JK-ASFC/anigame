@@ -14,6 +14,7 @@ const CATEGORIES = {
   "nature": { nom: "Nature & sciences", emoji: "🌿" },
   "creatif": { nom: "Manuel & créatif", emoji: "✂️" },
   "pjpc": { nom: "Petits jeux, petits chants", emoji: "🎶" },
+  "contes": { nom: "Contes & veillées", emoji: "📖" },
   "societe": { nom: "Jeu de société", emoji: "🎲" }
 };
 const MOMENTS = { "activite": "Activité", "veillee": "Veillée", "les-deux": "Activité & veillée" };
@@ -41,7 +42,7 @@ function joueursTxt(j) { return j[0] + "–" + j[1] + " joueurs"; }
 function sansAccent(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
 
 /* ---------- Page d'accueil : banque rangée par catégories déroulantes ---------- */
-const ORDRE_CATEGORIES = ["pjpc", "brise-glace", "sportif", "cooperation", "grand-jeu", "enquete", "deduction", "expression", "musique", "calme", "jeu-tele", "nature", "creatif"];
+const ORDRE_CATEGORIES = ["pjpc", "contes", "brise-glace", "sportif", "cooperation", "grand-jeu", "enquete", "deduction", "expression", "musique", "calme", "jeu-tele", "nature", "creatif"];
 
 function carteHTML(j, groupe) {
   const g = groupe || { emoji: CATEGORIES[j.categorie]?.emoji || "🎲", nom: CATEGORIES[j.categorie]?.nom || j.categorie };
@@ -54,7 +55,8 @@ function carteHTML(j, groupe) {
         <h3>${esc(j.nom)}</h3>
         <p>${esc(j.but)}</p>
         <div class="tags">
-          ${j.type === "chant" ? `<span class="tag m-chant">🎤 Chant</span>` : ""}
+          ${j.type === "chant" ? `<span class="tag m-chant">🎤 Chant</span>` : j.type === "conte" ? `<span class="tag m-chant">📖 Conte</span>` : ""}
+          ${j.inclusion && j.inclusion.length ? `<span class="tag m-inclusif" title="Adaptable : ${esc(j.inclusion.map(e => (window.ETIQUETTES_INCLUSION || {})[e]?.nom || e).join(", "))}">♿ Inclusif</span>` : ""}
           ${j.categorie === "societe" ? "" : `<span class="tag m-${esc(j.moment)}">${j.moment === "veillee" ? "🌙" : j.moment === "activite" ? "☀️" : "☀️🌙"} ${esc(MOMENTS[j.moment])}</span>`}
           <span class="tag">🎂 ${esc(ageTxt(j.age))}</span>
           <span class="tag">👥 ${esc(joueursTxt(j.joueurs))}</span>
@@ -102,7 +104,8 @@ function initBanque(opts = {}) {
     "court": ["⏱️ Moins de 10 min", j => (j.duree || 99) <= 10],
     "pluie": ["🌧️ Il pleut", j => j.lieu !== "exterieur"],
     "grand-groupe": ["👥 Grand groupe (25+)", j => (j.joueurs || [0, 0])[1] >= 25],
-    "petits": ["🧸 Pour les 3-6 ans", j => ageOK(j, "3-6")]
+    "petits": ["🧸 Pour les 3-6 ans", j => ageOK(j, "3-6")],
+    "inclusif": ["♿ Inclusif", j => !!(j.inclusion && j.inclusion.length)]
   };
   const actifs = () => state.rapide ? state.rapide.split(",").filter(k => RAPIDES[k]) : [];
   let zoneRap = null;
@@ -212,6 +215,7 @@ function fusionnerJeux(locaux, base, garderSupprimes) {
   base.forEach(x => {
     const local = parId.get(x.id);
     const propre = Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined));
+    if (x.edite && local) for (const k of ["histoire", "inclusion", "adaptations"]) if (propre[k] == null && local[k] != null) propre[k] = local[k];
     if (x.edite || !local) parId.set(x.id, x.edite ? propre : (D[x.id] ? Object.assign(propre, D[x.id]) : propre));
     if (x.supprime) { if (garderSupprimes) parId.set(x.id, Object.assign({}, local || {}, propre)); else parId.delete(x.id); }
   });
@@ -262,6 +266,15 @@ function mediasHTML(j) {
   return `<section class="bloc medias"><h2>🎬 Images, sons et vidéos</h2><div class="medias-grille">${M.map(un).join("")}</div></section>`;
 }
 
+function inclusionHTML(j) {
+  if (!j.inclusion || !j.inclusion.length) return "";
+  const E = window.ETIQUETTES_INCLUSION || {};
+  return `<section class="bloc inclusion"><h2>♿ Jouer avec tout le monde</h2>
+      <div class="etiquettes-inc">${j.inclusion.map(e => `<span class="etiquette-inc">${E[e] ? E[e].emoji + " " + esc(E[e].nom) : esc(e)}</span>`).join("")}</div>
+      ${j.adaptations && j.adaptations.length ? `<ul>${j.adaptations.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+      <p class="petit">Des pistes de départ : on adapte toujours avec l'enfant, sa famille et l'équipe.</p></section>`;
+}
+
 function ficheHTML(j, base = "") {
   let cat = CATEGORIES[j.categorie] || { nom: j.categorie, emoji: "🎲" };
   if (j.categorie === "societe") { const f = (window.FAMILLES_SOCIETE || []).find(x => x.cle === j.famille); if (f) cat = { nom: "Jeu de société · " + f.nom, emoji: f.emoji }; }
@@ -289,14 +302,16 @@ function ficheHTML(j, base = "") {
       <div class="fact"><b>Durée</b>⏱ ${esc(dureeTxt(j.duree))}</div>
       <div class="fact"><b>Énergie</b>${esc(ENERGIES[j.energie])}</div>
     </div>
-    ${j.type === "chant" && !(j.materiel && j.materiel.length) ? "" : `<section class="bloc"><h2>🎒 Matériel</h2>${j.materiel && j.materiel.length ? list(j.materiel) : "<p>Aucun matériel.</p>"}</section>`}
+    ${(j.type === "chant" || j.type === "conte") && !(j.materiel && j.materiel.length) ? "" : `<section class="bloc"><h2>🎒 Matériel</h2>${j.materiel && j.materiel.length ? list(j.materiel) : "<p>Aucun matériel.</p>"}</section>`}
     ${j.paroles ? `<section class="bloc"><h2>🎤 Paroles</h2><div class="paroles">${j.paroles.map(l => l ? `<p>${esc(l)}</p>` : `<p class="saut"></p>`).join("")}</div></section>` : ""}
+    ${j.histoire ? `<section class="bloc histoire"><h2>📖 L'histoire</h2>${j.histoire.map(p => `<p>${esc(p)}</p>`).join("")}</section>` : ""}
     ${j.regle && j.regle.url ? `<a class="regle-officielle" href="${esc(j.regle.url)}" target="_blank" rel="noopener"><span>📄</span><span><b>Règle officielle complète</b><small>${esc(j.regle.source || "Document de l'éditeur")}</small></span></a>` : ""}
     ${sectionsAvant.map(rendreSection).join("")}
-    <section class="bloc"><h2>${j.type === "chant" ? "🙌 Comment l'animer" : j.categorie === "societe" ? "🎯 Comment jouer" : "📋 Déroulement"}</h2>${list(j.deroulement, "ol")}</section>
+    <section class="bloc"><h2>${j.type === "chant" ? "🙌 Comment l'animer" : j.type === "conte" ? "🎙️ Comment le raconter" : j.categorie === "societe" ? "🎯 Comment jouer" : "📋 Déroulement"}</h2>${list(j.deroulement, "ol")}</section>
     ${window.schemaHTML ? schemaHTML(j) : ""}
     ${mediasHTML(j)}
     ${sections}
+    ${inclusionHTML(j)}
     ${j.variantes && j.variantes.length ? `<section class="bloc"><h2>🔀 Variantes</h2>${list(j.variantes)}</section>` : ""}
     ${j.conseils && j.conseils.length ? `<section class="bloc"><h2>💡 Conseils d'anim'</h2>${list(j.conseils)}</section>` : ""}
     ${j.securite ? `<section class="bloc"><h2>🛟 Sécurité</h2><p class="securite">${esc(j.securite)}</p></section>` : ""}
@@ -313,9 +328,11 @@ function texteWhatsApp(j) {
   L.push(`${j.moment === "veillee" ? "🌙" : "☀️"} ${MOMENTS[j.moment]} · ${j.lieu === "exterieur" ? "🌳" : "🏠"} ${LIEUX[j.lieu]}`);
   L.push(`🎂 ${ageTxt(j.age)} · 👥 ${joueursTxt(j.joueurs)} · ⏱ ${dureeTxt(j.duree)}`, "");
   if (j.materiel && j.materiel.length) { L.push("🎒 *Matériel*"); j.materiel.forEach(m => L.push("• " + m)); L.push(""); }
+  if (j.histoire) { L.push("📖 *L'histoire*"); j.histoire.forEach(p => L.push(p, "")); }
   if (j.paroles) { L.push("🎤 *Paroles*"); j.paroles.forEach(l => L.push(l ? "_" + l + "_" : "")); L.push(""); }
-  L.push(j.type === "chant" ? "🙌 *Comment l'animer*" : "📋 *Déroulement*"); j.deroulement.forEach((d, i) => L.push(`${i + 1}. ${d}`)); L.push("");
+  L.push(j.type === "chant" ? "🙌 *Comment l'animer*" : j.type === "conte" ? "🎙️ *Comment le raconter*" : "📋 *Déroulement*"); j.deroulement.forEach((d, i) => L.push(`${i + 1}. ${d}`)); L.push("");
   (j.sections || []).forEach(s => { L.push(`*${s.titre}*`); if (s.texte) L.push(s.texte); (s.items || []).forEach(x => L.push("• " + x)); L.push(""); });
+  if (j.inclusion && j.inclusion.length) { const E = window.ETIQUETTES_INCLUSION || {}; L.push("♿ *Jouer avec tout le monde* : " + j.inclusion.map(e => E[e] ? E[e].emoji + " " + E[e].nom : e).join(" · ")); (j.adaptations || []).forEach(a => L.push("• " + a)); L.push(""); }
   if (j.variantes && j.variantes.length) { L.push("🔀 *Variantes*"); j.variantes.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.conseils && j.conseils.length) { L.push("💡 *Conseils*"); j.conseils.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.securite) { L.push("🛟 *Sécurité*", j.securite, ""); }
@@ -327,7 +344,7 @@ function texteWhatsApp(j) {
 
 /* Image PNG de la fiche, dessinée directement (sans outil externe, marche hors ligne) */
 const COULEURS_CAT = { "brise-glace": "#5ccfff", "sportif": "#ff5b5b", "grand-jeu": "#33c26b", "calme": "#8fb3ff", "expression": "#ff6fb1",
-  "deduction": "#a77bff", "musique": "#ff9a3c", "cooperation": "#a6e05a", "jeu-tele": "#ffd02b", "enquete": "#c08bff", "nature": "#7cc96b", "creatif": "#ff8fa3", "pjpc": "#f9a8d4", "societe": "#4fd1c5" };
+  "deduction": "#a77bff", "musique": "#ff9a3c", "cooperation": "#a6e05a", "jeu-tele": "#ffd02b", "enquete": "#c08bff", "nature": "#7cc96b", "creatif": "#ff8fa3", "pjpc": "#f9a8d4", "contes": "#e0b46b", "societe": "#4fd1c5" };
 
 async function dessinerFiche(j) {
   try { await document.fonts.ready; } catch (e) { }
