@@ -66,6 +66,7 @@ const DB = (() => {
     },
     /* Salles partagées */
     nouveauCode,
+    client: realtime,
     async lireSalle(code) { return req("rpc/lire_salle", { method: "POST", body: JSON.stringify({ p_code: code }) }); },
     async sauverSalle(code, type, data) { return req("rpc/sauver_salle", { method: "POST", body: JSON.stringify({ p_code: code, p_type: type, p_data: data }) }); },
     /* Écoute les changements d'une salle ; renvoie une fonction pour envoyer les siens */

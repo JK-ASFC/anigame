@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>5 secondes chrono – AniGame</title>
+  <meta name="theme-color" content="#12141c">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap">
+  <link rel="stylesheet" href="../../assets/tel.css">
+  <script src="../../assets/pwa.js" defer></script>
+  <style>body { --c: #33c26b; }</style>
+</head>
+<body>
+  <header class="barre">
+    <a href="../">← Jeux</a>
+    <h1>⏱️ 5 secondes chrono</h1>
+    <button class="regles" type="button" aria-label="Règles" onclick="document.getElementById('dlg').showModal()">?</button>
+  </header>
+  <main id="jeu"></main>
+  <dialog id="dlg">
+    <h2>⏱️ Règles</h2>
+    <p class="doux">2 à 12 joueurs · pensé pour les 14-17 ans</p>
+    <ol><li>À ton tour, appuie sur « Je suis prêt·e » : la question s'affiche.</li><li>Tu as 5 secondes pour citer 3 réponses à voix haute.</li><li>Le groupe valide ou non.</li><li>Le premier ou la première à atteindre le score gagne.</li></ol>
+    <form method="dialog"><button class="b">Compris !</button></form>
+  </dialog>
+  <script src="../../data/contenus-tel.js"></script>
+  <script src="../../assets/tel.js"></script>
+  <script src="cinq-secondes.js"></script>
+</body>
+</html>

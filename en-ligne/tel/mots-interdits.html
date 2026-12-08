@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mots interdits – AniGame</title>
+  <meta name="theme-color" content="#12141c">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap">
+  <link rel="stylesheet" href="../../assets/tel.css">
+  <script src="../../assets/pwa.js" defer></script>
+  <style>body { --c: #2f8df5; }</style>
+</head>
+<body>
+  <header class="barre">
+    <a href="../">← Jeux</a>
+    <h1>🚫 Mots interdits</h1>
+    <button class="regles" type="button" aria-label="Règles" onclick="document.getElementById('dlg').showModal()">?</button>
+  </header>
+  <main id="jeu"></main>
+  <dialog id="dlg">
+    <h2>🚫 Règles</h2>
+    <p class="doux">4+ joueurs · pensé pour les 14-17 ans</p>
+    <ol><li>Une équipe fait deviner, une personne de l'autre équipe surveille l'écran.</li><li>Fais deviner le mot en bleu sans prononcer les mots interdits.</li><li>Trouvé = +1, mot interdit prononcé = −1, passer = 0.</li><li>On joue en manches d'une minute, puis on change d'équipe.</li></ol>
+    <form method="dialog"><button class="b">Compris !</button></form>
+  </dialog>
+  <script src="../../data/contenus-tel.js"></script>
+  <script src="../../assets/tel.js"></script>
+  <script src="mots-interdits.js"></script>
+</body>
+</html>

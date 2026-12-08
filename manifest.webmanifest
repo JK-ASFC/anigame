@@ -18,6 +18,7 @@
   "shortcuts": [
     { "name": "Jeux de veillée", "url": "./index.html?moment=veillee", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Tableau des scores", "url": "./en-ligne/scores.html", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Jeux sur téléphone", "url": "./en-ligne/", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Tirage d'équipes", "url": "./en-ligne/equipes.html", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
