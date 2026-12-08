@@ -5,7 +5,7 @@
  *  - envoyer une proposition de jeu (sans pouvoir relire celles des autres),
  *  - lire / enregistrer une salle de scores ou d'équipes uniquement si on connaît son code.
  */
-const DB = (() => {
+const DB = window.DB = (() => {
   const URL = "https://jshqgbkbtneovvbxpofe.supabase.co";
   const KEY = "sb_publishable_Bis0LUhCOSne_MPWlo7V3A_uXcsAJax";
   const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
@@ -26,7 +26,7 @@ const DB = (() => {
     age: [j.age_min, j.age_max], joueurs: [j.joueurs_min, j.joueurs_max], duree: j.duree, energie: j.energie,
     materiel: j.materiel || [], but: j.but, deroulement: j.deroulement || [], variantes: j.variantes || [],
     conseils: j.conseils || [], securite: j.securite || "",
-    type: j.type || "jeu", sections: j.sections || undefined, paroles: j.paroles || undefined, source: j.source || undefined,
+    type: j.type || "jeu", famille: j.famille || undefined, sections: j.sections || undefined, paroles: j.paroles || undefined, source: j.source || undefined,
     edite: !!j.edite, supprime: !!j.supprime || j.publie === false, updated_at: j.updated_at
   });
 

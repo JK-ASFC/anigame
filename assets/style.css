@@ -521,3 +521,30 @@ select { border-width: 2px; box-shadow: none; }
 .section-edit { background: #f7f5ee; border-radius: 14px; padding: .7rem; display: grid; gap: .5rem; }
 .section-edit textarea { min-height: 110px; }
 #compte h1, main > h1 { color: var(--craie); }
+
+/* Banque rangée par catégories déroulantes */
+.groupes { display: grid; gap: .9rem; }
+.groupe { border-radius: 20px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); overflow: hidden; scroll-margin-top: 90px; }
+.groupe > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .8rem; padding: .9rem 1.1rem; color: var(--craie); font-family: var(--title); font-size: 1.3rem; font-weight: 600; }
+.groupe > summary::-webkit-details-marker { display: none; }
+.groupe > summary::after { content: "▾"; margin-left: auto; transition: transform .2s; opacity: .7; }
+.groupe[open] > summary::after { transform: rotate(180deg); }
+.groupe > summary:hover { background: rgba(255,255,255,.05); }
+.g-emoji { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; font-size: 1.4rem; flex: none;
+  background: radial-gradient(circle at 30% 26%, rgba(255,255,255,.9) 0 9%, transparent 28%), radial-gradient(circle at 50% 55%, var(--c, #ffd02b), color-mix(in srgb, var(--c, #ffd02b) 58%, #000)); }
+.g-nb { font-family: var(--font); font-size: .85rem; font-weight: 900; background: var(--c, var(--jaune)); color: #1a1a1a; padding: .15rem .6rem; border-radius: 999px; }
+.groupe > .grid { padding: .4rem 1rem 1.2rem; }
+@media (max-width: 640px) { .groupe > summary { font-size: 1.1rem; padding: .8rem .9rem; } .groupe > .grid { padding: .3rem .7rem 1rem; } }
+
+[data-cat="societe"] { --c: #4fd1c5; }
+[data-cat="cartes"] { --c: #ff6b6b; }
+[data-cat="des"] { --c: #ffd02b; }
+[data-cat="plateau"] { --c: #8fb3ff; }
+[data-cat="strategie"] { --c: #a77bff; }
+[data-cat="ambiance"] { --c: #ff6fb1; }
+[data-cat="bluff"] { --c: #c08bff; }
+[data-cat="coop"] { --c: #33c26b; }
+[data-cat="rapidite"] { --c: #ff9a3c; }
+[data-cat="adresse"] { --c: #5ccfff; }
+[data-cat="petits"] { --c: #a6e05a; }
+[data-cat="papier"] { --c: #f1efe8; }

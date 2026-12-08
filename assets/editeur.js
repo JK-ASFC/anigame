@@ -29,6 +29,7 @@ async function initEditeur() {
       <label>Nom du jeu<input type="text" id="nom" required value="${esc(j.nom)}"></label>
       <div class="row">
         <label>Catégorie<select id="categorie">${opt(CATEGORIES, j.categorie)}</select></label>
+        <label id="zFamille">Famille<select id="famille">${(window.FAMILLES_SOCIETE || []).map(f => `<option value="${f.cle}" ${f.cle === j.famille ? "selected" : ""}>${f.emoji} ${f.nom}</option>`).join("")}</select></label>
         <label>Type<select id="type"><option value="jeu" ${j.type !== "chant" ? "selected" : ""}>Jeu</option><option value="chant" ${j.type === "chant" ? "selected" : ""}>🎤 Chant</option></select></label>
         <label>Moment<select id="moment">${opt(MOMENTS, j.moment)}</select></label>
         <label>Lieu<select id="lieu">${opt(LIEUX, j.lieu)}</select></label>
@@ -69,13 +70,15 @@ async function initEditeur() {
   $e("ajSection").onclick = () => ajouter();
   const majType = () => $e("zParoles").style.display = $e("type").value === "chant" || $e("paroles").value.trim() ? "" : "none";
   $e("type").onchange = majType; majType();
+  const majFam = () => $e("zFamille").style.display = $e("categorie").value === "societe" ? "" : "none";
+  $e("categorie").onchange = majFam; majFam();
 
   $e("f").onsubmit = async e => {
     e.preventDefault(); $e("err").textContent = "";
     const slug = s => sansAccent(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
     const nouveau = {
       id: id || slug($e("nom").value),
-      nom: $e("nom").value.trim(), categorie: $e("categorie").value, type: $e("type").value, moment: $e("moment").value, lieu: $e("lieu").value,
+      nom: $e("nom").value.trim(), categorie: $e("categorie").value, famille: $e("categorie").value === "societe" ? $e("famille").value : null, type: $e("type").value, moment: $e("moment").value, lieu: $e("lieu").value,
       energie: $e("energie").value, age: [+$e("ageMin").value, +$e("ageMax").value], joueurs: [+$e("jMin").value, +$e("jMax").value], duree: +$e("duree").value,
       but: $e("but").value.trim(), materiel: lignes($e("materiel").value), deroulement: lignes($e("deroulement").value),
       variantes: lignes($e("variantes").value), conseils: lignes($e("conseils").value), securite: $e("securite").value.trim(), source: $e("source").value.trim(),

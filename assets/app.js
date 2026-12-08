@@ -13,7 +13,8 @@ const CATEGORIES = {
   "enquete": { nom: "Enquête & escape", emoji: "🔍" },
   "nature": { nom: "Nature & sciences", emoji: "🌿" },
   "creatif": { nom: "Manuel & créatif", emoji: "✂️" },
-  "pjpc": { nom: "Petits jeux, petits chants", emoji: "🎶" }
+  "pjpc": { nom: "Petits jeux, petits chants", emoji: "🎶" },
+  "societe": { nom: "Jeu de société", emoji: "🎲" }
 };
 const MOMENTS = { "activite": "Activité", "veillee": "Veillée", "les-deux": "Activité & veillée" };
 const LIEUX = { "interieur": "Intérieur", "exterieur": "Extérieur", "les-deux": "Intérieur & extérieur" };
@@ -39,38 +40,68 @@ function ageTxt(a) { return a[0] + "–" + a[1] + " ans"; }
 function joueursTxt(j) { return j[0] + "–" + j[1] + " joueurs"; }
 function sansAccent(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
 
-/* ---------- Page d'accueil : banque filtrable ---------- */
-function initBanque() {
-  let jeux = window.JEUX || [];
+/* ---------- Page d'accueil : banque rangée par catégories déroulantes ---------- */
+const ORDRE_CATEGORIES = ["pjpc", "brise-glace", "sportif", "cooperation", "grand-jeu", "enquete", "deduction", "expression", "musique", "calme", "jeu-tele", "nature", "creatif"];
+
+function carteHTML(j, groupe) {
+  const g = groupe || { emoji: CATEGORIES[j.categorie]?.emoji || "🎲", nom: CATEGORIES[j.categorie]?.nom || j.categorie };
+  return `
+      <a class="card" data-cat="${esc(j.categorie)}" href="jeu.html?id=${encodeURIComponent(j.id)}">
+        <div class="card-top">
+          <span class="bubble" aria-hidden="true">${g.emoji}</span>
+          <span class="cat">${esc(g.nom)}</span>
+        </div>
+        <h3>${esc(j.nom)}</h3>
+        <p>${esc(j.but)}</p>
+        <div class="tags">
+          ${j.type === "chant" ? `<span class="tag m-chant">🎤 Chant</span>` : ""}
+          ${j.categorie === "societe" ? "" : `<span class="tag m-${esc(j.moment)}">${j.moment === "veillee" ? "🌙" : j.moment === "activite" ? "☀️" : "☀️🌙"} ${esc(MOMENTS[j.moment])}</span>`}
+          <span class="tag">🎂 ${esc(ageTxt(j.age))}</span>
+          <span class="tag">👥 ${esc(joueursTxt(j.joueurs))}</span>
+          <span class="tag">⏱ ${esc(dureeTxt(j.duree))}</span>
+        </div>
+      </a>`;
+}
+
+/* opts : { inclure(j), groupeDe(j), groupes: [{ cle, emoji, nom }] } */
+function initBanque(opts = {}) {
+  const inclure = opts.inclure || (j => j.categorie !== "societe");
+  const groupeDe = opts.groupeDe || (j => j.categorie);
+  const groupes = opts.groupes || ORDRE_CATEGORIES.filter(k => CATEGORIES[k]).map(k => ({ cle: k, ...CATEGORIES[k] }));
+  let jeux = (window.JEUX || []).filter(inclure);
   const $ = id => document.getElementById(id);
   const state = { q: "", cat: "", moment: "", lieu: "", age: "", joueurs: "", type: "" };
+  const ouverts = new Set();
 
-  // Chips de catégories
+  // Puces de raccourci vers une catégorie
   const chips = $("cats");
   const mk = (val, label) => {
     const b = document.createElement("button");
-    b.className = "chip"; b.type = "button"; b.dataset.val = val; b.textContent = label; if (val) b.dataset.cat = val;
-    b.setAttribute("aria-pressed", val === "" ? "true" : "false");
+    b.className = "chip"; b.type = "button"; b.dataset.val = val; b.textContent = label; if (val && CATEGORIES[val]) b.dataset.cat = val;
     b.onclick = () => {
-      state.cat = val;
-      chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === val));
+      state.cat = state.cat === val ? "" : val;
+      chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === state.cat));
       save(); render();
+      if (state.cat) document.getElementById("groupe-" + state.cat)?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     chips.appendChild(b);
   };
   mk("", "Toutes");
-  Object.entries(CATEGORIES).forEach(([k, v]) => mk(k, v.emoji + " " + v.nom));
+  groupes.forEach(g => mk(g.cle, g.emoji + " " + g.nom));
 
-  // Restaurer les filtres depuis l'URL
   const p = new URLSearchParams(location.search);
   Object.keys(state).forEach(k => { if (p.get(k)) state[k] = p.get(k); });
-  $("q").value = state.q; $("moment").value = state.moment; $("lieu").value = state.lieu;
-  $("age").value = state.age; $("joueurs").value = state.joueurs; if ($("type")) $("type").value = state.type;
+  ["q", "moment", "lieu", "age", "joueurs", "type"].forEach(id => { if ($(id)) $(id).value = state[id]; });
   chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === state.cat));
-
   ["q", "moment", "lieu", "age", "joueurs", "type"].filter(id => $(id)).forEach(id =>
     $(id).addEventListener("input", e => { state[id] = e.target.value.trim(); save(); render(); }));
   $("reset").onclick = () => { location.search = ""; };
+  const tout = $("toutOuvrir");
+  if (tout) tout.onclick = () => {
+    const fermer = document.querySelectorAll("#results details[open]").length > 0;
+    document.querySelectorAll("#results details").forEach(d => { d.open = !fermer; fermer ? ouverts.delete(d.dataset.cle) : ouverts.add(d.dataset.cle); });
+    tout.textContent = fermer ? "📂 Tout déplier" : "📁 Tout replier";
+  };
 
   function save() {
     const u = new URLSearchParams();
@@ -79,14 +110,14 @@ function initBanque() {
   }
 
   function match(j) {
-    if (state.cat && j.categorie !== state.cat) return false;
+    if (state.cat && groupeDe(j) !== state.cat) return false;
     if (state.moment && !(j.moment === state.moment || j.moment === "les-deux")) return false;
     if (state.lieu && !(j.lieu === state.lieu || j.lieu === "les-deux")) return false;
     if (!ageOK(j, state.age)) return false;
     if (!typeOK(j, state.type)) return false;
     if (state.joueurs) { const n = +state.joueurs; if (n < j.joueurs[0] || n > j.joueurs[1]) return false; }
     if (state.q) {
-      const hay = sansAccent([j.nom, j.but, ...(j.materiel || []), CATEGORIES[j.categorie]?.nom].join(" "));
+      const hay = sansAccent([j.nom, j.but, ...(j.materiel || []), CATEGORIES[j.categorie]?.nom, j.famille || ""].join(" "));
       if (!sansAccent(state.q).split(/\s+/).every(w => hay.includes(w))) return false;
     }
     return true;
@@ -94,23 +125,21 @@ function initBanque() {
 
   function render() {
     const list = jeux.filter(match).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    const filtre = !!(state.q || state.cat || state.moment || state.lieu || state.age || state.joueurs || state.type);
     $("count").textContent = list.length + (list.length > 1 ? " jeux" : " jeu");
-    $("results").innerHTML = list.length ? list.map(j => `
-      <a class="card" data-cat="${esc(j.categorie)}" href="jeu.html?id=${encodeURIComponent(j.id)}">
-        <div class="card-top">
-          <span class="bubble" aria-hidden="true">${CATEGORIES[j.categorie]?.emoji || "🎲"}</span>
-          <span class="cat">${esc(CATEGORIES[j.categorie]?.nom || j.categorie)}</span>
-        </div>
-        <h3>${esc(j.nom)}</h3>
-        <p>${esc(j.but)}</p>
-        <div class="tags">
-          ${j.type === "chant" ? `<span class="tag m-chant">🎤 Chant</span>` : ""}
-          <span class="tag m-${esc(j.moment)}">${j.moment === "veillee" ? "🌙" : j.moment === "activite" ? "☀️" : "☀️🌙"} ${esc(MOMENTS[j.moment])}</span>
-          <span class="tag">🎂 ${esc(ageTxt(j.age))}</span>
-          <span class="tag">👥 ${esc(joueursTxt(j.joueurs))}</span>
-          <span class="tag">⏱ ${esc(dureeTxt(j.duree))}</span>
-        </div>
-      </a>`).join("") : `<p class="empty">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`;
+    if (!list.length) { $("results").innerHTML = `<p class="empty">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`; return; }
+    const connus = new Set(groupes.map(g => g.cle));
+    const html = [...groupes, { cle: "__autres", emoji: "📦", nom: "Autres" }].map(g => {
+      const l = list.filter(j => g.cle === "__autres" ? !connus.has(groupeDe(j)) : groupeDe(j) === g.cle);
+      if (!l.length) return "";
+      const ouvert = filtre || ouverts.has(g.cle);
+      return `<details class="groupe" id="groupe-${esc(g.cle)}" data-cle="${esc(g.cle)}" data-cat="${esc(g.cle)}" ${ouvert ? "open" : ""}>
+        <summary><span class="g-emoji">${g.emoji}</span><span class="g-nom">${esc(g.nom)}</span><span class="g-nb">${l.length}</span></summary>
+        <div class="grid">${l.map(j => carteHTML(j, opts.groupes ? g : null)).join("")}</div>
+      </details>`;
+    }).join("");
+    $("results").innerHTML = html;
+    $("results").querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => d.open ? ouverts.add(d.dataset.cle) : ouverts.delete(d.dataset.cle)));
   }
   render();
   const majCompteur = () => {
@@ -119,10 +148,10 @@ function initBanque() {
   };
   majCompteur();
   if (window.DB) DB.jeux().then(liste => {
-    jeux = fusionnerJeux(jeux, liste); window.JEUX = jeux; render(); majCompteur();
+    jeux = fusionnerJeux(jeux, liste).filter(inclure); render(); majCompteur();
   }).catch(() => { /* hors ligne : on garde la liste intégrée */ });
   const imp = document.getElementById("imprimerTout");
-  if (imp) imp.onclick = () => { location.href = "imprimer.html" + location.search; };
+  if (imp) imp.onclick = () => { const u = new URLSearchParams(location.search); if (opts.groupes) u.set("soc", "1"); location.href = "imprimer.html?" + u; };
 }
 
 /* La base complète la liste intégrée ; les explications détaillées restent toujours appliquées */
@@ -145,8 +174,10 @@ function filtrerDepuisURL(jeux) {
   const p = new URLSearchParams(location.search);
   const ids = p.get("ids");
   if (ids) { const l = ids.split(","); return jeux.filter(j => l.includes(j.id)); }
+  const soc = p.get("soc") === "1";
   return jeux.filter(j => {
-    if (p.get("cat") && j.categorie !== p.get("cat")) return false;
+    if (soc !== (j.categorie === "societe")) return false;
+    if (p.get("cat") && (soc ? j.famille : j.categorie) !== p.get("cat")) return false;
     if (p.get("moment") && !(j.moment === p.get("moment") || j.moment === "les-deux")) return false;
     if (p.get("lieu") && !(j.lieu === p.get("lieu") || j.lieu === "les-deux")) return false;
     if (!ageOK(j, p.get("age"))) return false;
@@ -166,14 +197,18 @@ function itemHTML(x) {
   return i > 0 && i < 60 ? `<b>${s.slice(0, i)}</b> : ${s.slice(i + 3)}` : s;
 }
 function ficheHTML(j, base = "") {
-  const cat = CATEGORIES[j.categorie] || { nom: j.categorie, emoji: "🎲" };
+  let cat = CATEGORIES[j.categorie] || { nom: j.categorie, emoji: "🎲" };
+  if (j.categorie === "societe") { const f = (window.FAMILLES_SOCIETE || []).find(x => x.cle === j.famille); if (f) cat = { nom: "Jeu de société · " + f.nom, emoji: f.emoji }; }
   const list = (arr, tag = "ul") => arr && arr.length ? `<${tag}>${arr.map(x => `<li>${itemHTML(x)}</li>`).join("")}</${tag}>` : "";
-  const sections = (j.sections || []).map(s => `
+  const sectionsAvant = j.categorie === "societe" ? (j.sections || []).filter(s => /Mise en place/.test(s.titre)) : [];
+  const sectionsApres = (j.sections || []).filter(s => !sectionsAvant.includes(s));
+  const rendreSection = s => `
     <section class="bloc">
       <h2>${esc(s.titre)}</h2>
       ${s.texte ? `<p>${esc(s.texte)}</p>` : ""}
       ${list(s.items)}
-    </section>`).join("");
+    </section>`;
+  const sections = sectionsApres.map(rendreSection).join("");
   return `
     <div class="fiche-top">
       <span class="bubble" aria-hidden="true">${cat.emoji}</span>
@@ -181,8 +216,8 @@ function ficheHTML(j, base = "") {
     </div>
     <p class="lead">${esc(j.but)}</p>
     <div class="facts">
-      <div class="fact"><b>Moment</b>${j.moment === "veillee" ? "🌙" : j.moment === "activite" ? "☀️" : "☀️🌙"} ${esc(MOMENTS[j.moment])}</div>
-      <div class="fact"><b>Lieu</b>${j.lieu === "exterieur" ? "🌳" : j.lieu === "interieur" ? "🏠" : "🏠🌳"} ${esc(LIEUX[j.lieu])}</div>
+      ${j.categorie === "societe" ? "" : `<div class="fact"><b>Moment</b>${j.moment === "veillee" ? "🌙" : j.moment === "activite" ? "☀️" : "☀️🌙"} ${esc(MOMENTS[j.moment])}</div>`}
+      ${j.categorie === "societe" ? "" : `<div class="fact"><b>Lieu</b>${j.lieu === "exterieur" ? "🌳" : j.lieu === "interieur" ? "🏠" : "🏠🌳"} ${esc(LIEUX[j.lieu])}</div>`}
       <div class="fact"><b>Âge</b>🎂 ${esc(ageTxt(j.age))}</div>
       <div class="fact"><b>Joueurs</b>👥 ${esc(joueursTxt(j.joueurs))}</div>
       <div class="fact"><b>Durée</b>⏱ ${esc(dureeTxt(j.duree))}</div>
@@ -190,7 +225,8 @@ function ficheHTML(j, base = "") {
     </div>
     ${j.type === "chant" && !(j.materiel && j.materiel.length) ? "" : `<section class="bloc"><h2>🎒 Matériel</h2>${j.materiel && j.materiel.length ? list(j.materiel) : "<p>Aucun matériel.</p>"}</section>`}
     ${j.paroles ? `<section class="bloc"><h2>🎤 Paroles</h2><div class="paroles">${j.paroles.map(l => l ? `<p>${esc(l)}</p>` : `<p class="saut"></p>`).join("")}</div></section>` : ""}
-    <section class="bloc"><h2>${j.type === "chant" ? "🙌 Comment l'animer" : "📋 Déroulement"}</h2>${list(j.deroulement, "ol")}</section>
+    ${sectionsAvant.map(rendreSection).join("")}
+    <section class="bloc"><h2>${j.type === "chant" ? "🙌 Comment l'animer" : j.categorie === "societe" ? "🎯 Comment jouer" : "📋 Déroulement"}</h2>${list(j.deroulement, "ol")}</section>
     ${sections}
     ${j.variantes && j.variantes.length ? `<section class="bloc"><h2>🔀 Variantes</h2>${list(j.variantes)}</section>` : ""}
     ${j.conseils && j.conseils.length ? `<section class="bloc"><h2>💡 Conseils d'anim'</h2>${list(j.conseils)}</section>` : ""}
@@ -220,7 +256,7 @@ function texteWhatsApp(j) {
 
 /* Image PNG de la fiche, dessinée directement (sans outil externe, marche hors ligne) */
 const COULEURS_CAT = { "brise-glace": "#5ccfff", "sportif": "#ff5b5b", "grand-jeu": "#33c26b", "calme": "#8fb3ff", "expression": "#ff6fb1",
-  "deduction": "#a77bff", "musique": "#ff9a3c", "cooperation": "#a6e05a", "jeu-tele": "#ffd02b", "enquete": "#c08bff", "nature": "#7cc96b", "creatif": "#ff8fa3", "pjpc": "#f9a8d4" };
+  "deduction": "#a77bff", "musique": "#ff9a3c", "cooperation": "#a6e05a", "jeu-tele": "#ffd02b", "enquete": "#c08bff", "nature": "#7cc96b", "creatif": "#ff8fa3", "pjpc": "#f9a8d4", "societe": "#4fd1c5" };
 
 async function dessinerFiche(j) {
   try { await document.fonts.ready; } catch (e) { }

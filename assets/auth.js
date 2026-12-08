@@ -2,7 +2,7 @@
  * Rôles : en_attente (compte demandé), editeur (modifie et crée des fiches), admin (tout, y compris supprimer et valider les comptes).
  * Les droits sont vérifiés par la base elle-même (règles RLS) : ce fichier ne fait qu'afficher les bons boutons.
  */
-const Auth = (() => {
+const Auth = window.Auth = (() => {
   const URL = "https://jshqgbkbtneovvbxpofe.supabase.co";
   const KEY = "sb_publishable_Bis0LUhCOSne_MPWlo7V3A_uXcsAJax";
   let client = null, profil = null, pret = null;
@@ -37,7 +37,7 @@ const Auth = (() => {
     id: j.id, nom: j.nom, categorie: j.categorie, moment: j.moment, lieu: j.lieu,
     age_min: j.age[0], age_max: j.age[1], joueurs_min: j.joueurs[0], joueurs_max: j.joueurs[1], duree: j.duree || 0, energie: j.energie,
     materiel: j.materiel || [], but: j.but, deroulement: j.deroulement || [], variantes: j.variantes || [], conseils: j.conseils || [],
-    securite: j.securite || "", type: j.type || "jeu", sections: j.sections && j.sections.length ? j.sections : null,
+    securite: j.securite || "", type: j.type || "jeu", famille: j.famille || null, sections: j.sections && j.sections.length ? j.sections : null,
     paroles: j.paroles && j.paroles.length ? j.paroles : null, source: j.source || null, edite: true, supprime: false, publie: true
   });
 

@@ -25,6 +25,7 @@
       <a class="logo" href="index.html">Ani<span>Game</span></a>
       <nav class="site-nav" aria-label="Navigation principale">
         <a href="index.html" aria-current="page"><span class="ico" aria-hidden="true">📚</span> <span class="long">Banque de jeux</span><span class="court">Jeux</span></a>
+        <a href="societe.html"><span class="ico" aria-hidden="true">🎲</span> <span class="long">Jeux de société</span><span class="court">Société</span></a>
         <a href="en-ligne/"><span class="ico" aria-hidden="true">🎮</span> <span class="long">Jeux en ligne</span><span class="court">En ligne</span></a>
         <a href="contribuer.html"><span class="ico" aria-hidden="true">➕</span> <span class="long">Proposer un jeu</span><span class="court">Proposer</span></a>
         <a href="compte.html"><span class="ico" aria-hidden="true">👤</span> <span class="long">Compte</span><span class="court">Compte</span></a>
@@ -82,11 +83,12 @@
         </select>
         <button class="chip" id="reset" type="button">✖ Réinitialiser</button>
         <span class="count" id="count"></span>
+        <button class="chip" id="toutOuvrir" type="button">📂 Tout déplier</button>
         <button class="chip" id="imprimerTout" type="button">🖨️ Imprimer ces fiches</button>
       </div>
     </section>
 
-    <section class="grid" id="results" aria-live="polite"></section>
+    <section id="results" class="groupes" aria-live="polite"></section>
   </main>
 
   <footer>AniGame – fait par des animateurs/ices, pour des animateurs/ices. <a href="contribuer.html">Ajoute ton jeu !</a></footer>
