@@ -81,6 +81,7 @@ function initBanque(opts = {}) {
     b.onclick = () => {
       state.cat = state.cat === val ? "" : val;
       chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === state.cat));
+      const s = document.getElementById("catSel"); if (s) s.value = state.cat;
       save(); render();
       if (state.cat) document.getElementById("groupe-" + state.cat)?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
@@ -89,10 +90,24 @@ function initBanque(opts = {}) {
   mk("", "Toutes");
   groupes.forEach(g => mk(g.cle, g.emoji + " " + g.nom));
 
+  // Sur téléphone : les catégories en menu déroulant (les puces prennent trop de place)
+  const zoneSel = document.createElement("label");
+  zoneSel.className = "cat-mobile";
+  zoneSel.innerHTML = `<span>📂 Catégorie</span><select id="catSel"><option value="">Toutes les catégories (${jeux.filter(inclure).length})</option>${groupes.map(g => `<option value="${esc(g.cle)}">${g.emoji} ${esc(g.nom)} (${jeux.filter(j => inclure(j) && groupeDe(j) === g.cle).length})</option>`).join("")}</select>`;
+  chips.after(zoneSel);
+  const sel = zoneSel.querySelector("select");
+  sel.onchange = () => {
+    state.cat = sel.value;
+    chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === state.cat));
+    save(); render();
+    if (state.cat) document.getElementById("groupe-" + state.cat)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const p = new URLSearchParams(location.search);
   Object.keys(state).forEach(k => { if (p.get(k)) state[k] = p.get(k); });
   ["q", "moment", "lieu", "age", "joueurs", "type"].forEach(id => { if ($(id)) $(id).value = state[id]; });
   chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === state.cat));
+  sel.value = state.cat;
   ["q", "moment", "lieu", "age", "joueurs", "type"].filter(id => $(id)).forEach(id =>
     $(id).addEventListener("input", e => { state[id] = e.target.value.trim(); save(); render(); }));
   $("reset").onclick = () => { location.search = ""; };
