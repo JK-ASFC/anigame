@@ -66,3 +66,14 @@ dialog { border: 0; border-radius: 22px; background: var(--carte); color: var(--
 dialog::backdrop { background: rgba(0,0,0,.6); }
 dialog h2 { margin-top: 0; }
 dialog ol, dialog ul { padding-left: 1.2rem; line-height: 1.5; }
+
+/* Pas de défilement horizontal, textes longs qui passent à la ligne, confort tablette */
+html, body { overflow-x: clip; max-width: 100%; }
+#jeu, #jeu > * { min-width: 0; }
+.grand, .moyen, .carte, .liste-resultats li { overflow-wrap: anywhere; }
+.barre h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+.liste-resultats li { gap: .6rem; }
+input, textarea, select { font-size: 16px; max-width: 100%; } /* évite le zoom automatique sur iPhone */
+.b, .puce, button { touch-action: manipulation; }
+@media (min-width: 700px) { #jeu { max-width: 720px; } .b { font-size: 1.3rem; } }
