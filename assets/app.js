@@ -193,25 +193,159 @@ function texteWhatsApp(j) {
   return L.join("\n");
 }
 
-/* Image PNG de la fiche, prête à envoyer */
-async function imageFiche(j) {
-  if (!window.html2canvas) {
-    await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+/* Image PNG de la fiche, dessinée directement (sans outil externe, marche hors ligne) */
+const COULEURS_CAT = { "brise-glace": "#5ccfff", "sportif": "#ff5b5b", "grand-jeu": "#33c26b", "calme": "#8fb3ff", "expression": "#ff6fb1",
+  "deduction": "#a77bff", "musique": "#ff9a3c", "cooperation": "#a6e05a", "jeu-tele": "#ffd02b", "enquete": "#c08bff", "nature": "#7cc96b", "creatif": "#ff8fa3" };
+
+async function dessinerFiche(j) {
+  try { await document.fonts.ready; } catch (e) { }
+  const W = 1080, M = 64, LARG = W - 2 * M;
+  const coul = COULEURS_CAT[j.categorie] || "#ffd02b";
+  const cat = CATEGORIES[j.categorie] || { nom: j.categorie, emoji: "🎲" };
+  const F = (taille, gras, titre) => `${gras ? "700" : "400"} ${taille}px ${titre ? '"Fredoka", ' : ""}"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  const ops = []; let y = 0;
+  const mesure = document.createElement("canvas").getContext("2d");
+
+  // Découpe un texte en lignes (avec « Mot : » en gras si présent)
+  function lignes(texte, taille, largeur, grasDebut) {
+    let morceaux = [{ t: texte, g: false }];
+    const i = texte.indexOf(" : ");
+    if (grasDebut && i > 0 && i < 60) morceaux = [{ t: texte.slice(0, i), g: true }, { t: " : " + texte.slice(i + 3), g: false }];
+    const mots = [];
+    morceaux.forEach(m => m.t.split(/(\s+)/).forEach(w => { if (w) mots.push({ t: w, g: m.g }); }));
+    const res = []; let ligne = [], lx = 0;
+    mots.forEach(w => {
+      mesure.font = F(taille, w.g); const lw = mesure.measureText(w.t).width;
+      if (lx + lw > largeur && ligne.length && w.t.trim()) { res.push(ligne); ligne = []; lx = 0; }
+      if (!ligne.length && !w.t.trim()) return;
+      ligne.push({ ...w, x: lx }); lx += lw;
+    });
+    if (ligne.length) res.push(ligne);
+    return res;
   }
-  const box = document.createElement("article");
-  box.className = "fiche export"; box.dataset.cat = j.categorie; box.innerHTML = ficheHTML(j);
-  document.body.appendChild(box);
-  try {
-    const canvas = await html2canvas(box, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
-    const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
-    const fichier = new File([blob], "AniGame - " + j.nom.replace(/[^\p{L}\p{N} _-]/gu, "") + ".png", { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
-      await navigator.share({ files: [fichier], title: j.nom, text: "Fiche AniGame : " + j.nom });
+  function paragraphe(texte, x, taille, couleur, largeur, grasDebut, interligne = 1.42) {
+    lignes(texte, taille, largeur, grasDebut).forEach(l => {
+      y += taille * interligne;
+      l.forEach(w => ops.push({ type: "txt", t: w.t, x: x + w.x, y, font: F(taille, w.g), c: couleur }));
+    });
+  }
+  function titreSection(t) {
+    y += 30;
+    ops.push({ type: "txt", t, x: M, y: y + 34, font: F(34, true, true), c: "#2b2f3a" });
+    y += 46;
+    ops.push({ type: "rect", x: M, y, w: LARG, h: 5, c: coul, r: 3 });
+    y += 6;
+  }
+  function liste(items, numerotee) {
+    items.forEach((it, n) => {
+      const debut = y + 10;
+      paragraphe(it, M + 58, 27, "#2b2f3a", LARG - 58, true);
+      if (numerotee) {
+        ops.push({ type: "rect", x: M, y: debut + 6, w: 40, h: 40, c: "#3a4656", r: 6 });
+        ops.push({ type: "txt", t: String(n + 1), x: M + 20, y: debut + 36, font: F(24, true), c: "#fff", align: "center" });
+      } else {
+        ops.push({ type: "rond", x: M + 18, y: debut + 26, r: 9, c: coul });
+      }
+      y += 10;
+    });
+  }
+
+  // En-tête
+  const yTitreDebut = 150;
+  y = yTitreDebut;
+  const lt = lignes(j.nom, 58, LARG - 150, false);
+  const hautTete = Math.max(230, 110 + lt.length * 70);
+  ops.push({ type: "rect", x: 0, y: 0, w: W, h: hautTete, c: coul });
+  ops.push({ type: "rond", x: M + 56, y: 110, r: 56, c: "#ffffff" });
+  ops.push({ type: "txt", t: cat.emoji, x: M + 56, y: 132, font: "60px sans-serif", c: "#000", align: "center" });
+  ops.push({ type: "txt", t: cat.nom.toUpperCase(), x: M + 140, y: 84, font: F(26, true), c: "#2b2f3a" });
+  y = 84;
+  lt.forEach(l => { y += 70; l.forEach(w => ops.push({ type: "txt", t: w.t, x: M + 140 + w.x, y, font: F(58, true, true), c: "#2b2f3a" })); });
+  y = hautTete + 10;
+
+  paragraphe(j.but, M, 31, "#4a4f5c", LARG, false);
+  y += 24;
+
+  // Pastilles d'infos
+  const infos = [
+    (j.moment === "veillee" ? "🌙 " : "☀️ ") + MOMENTS[j.moment], (j.lieu === "exterieur" ? "🌳 " : "🏠 ") + LIEUX[j.lieu],
+    "🎂 " + ageTxt(j.age), "👥 " + joueursTxt(j.joueurs), "⏱ " + dureeTxt(j.duree), ENERGIES[j.energie]];
+  let px = M;
+  infos.forEach(t => {
+    mesure.font = F(25, true); const w = mesure.measureText(t).width + 36;
+    if (px + w > W - M) { px = M; y += 62; }
+    ops.push({ type: "rect", x: px, y, w, h: 50, c: "#f1ede0", r: 25, bord: "#2b2f3a" });
+    ops.push({ type: "txt", t, x: px + 18, y: y + 34, font: F(25, true), c: "#2b2f3a" });
+    px += w + 12;
+  });
+  y += 56;
+
+  if (j.materiel && j.materiel.length) { titreSection("🎒 Matériel"); liste(j.materiel); }
+  titreSection("📋 Déroulement"); liste(j.deroulement, true);
+  (j.sections || []).forEach(s => { titreSection(s.titre); if (s.texte) paragraphe(s.texte, M, 27, "#2b2f3a", LARG); if (s.items) liste(s.items); });
+  if (j.variantes && j.variantes.length) { titreSection("🔀 Variantes"); liste(j.variantes); }
+  if (j.conseils && j.conseils.length) { titreSection("💡 Conseils d'anim'"); liste(j.conseils); }
+  if (j.securite) {
+    titreSection("🛟 Sécurité");
+    const d = y + 14; const avant = ops.length;
+    y += 14; paragraphe("⚠️ " + j.securite, M + 24, 27, "#2b2f3a", LARG - 48);
+    ops.splice(avant, 0, { type: "rect", x: M, y: d, w: LARG, h: y - d + 22, c: "#fff3c4", r: 14, bord: "#ff8c2b" });
+    y += 22;
+  }
+  y += 40;
+  ops.push({ type: "rect", x: M, y, w: LARG, h: 2, c: "#dddddd" });
+  y += 46;
+  ops.push({ type: "txt", t: "AniGame · la banque de jeux des animateurs/ices · jk-asfc.github.io/anigame", x: W / 2, y, font: F(22, false), c: "#888888", align: "center" });
+  const H = Math.ceil(y + 40);
+
+  // Rendu
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = "alphabetic";
+  ops.forEach(o => {
+    if (o.type === "rect") {
+      ctx.fillStyle = o.c; ctx.beginPath();
+      if (ctx.roundRect && o.r) ctx.roundRect(o.x, o.y, o.w, o.h, o.r); else ctx.rect(o.x, o.y, o.w, o.h);
+      ctx.fill(); if (o.bord) { ctx.lineWidth = 3; ctx.strokeStyle = o.bord; ctx.stroke(); }
+    } else if (o.type === "rond") {
+      ctx.fillStyle = o.c; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
     } else {
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fichier.name; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      ctx.font = o.font; ctx.fillStyle = o.c; ctx.textAlign = o.align || "left"; ctx.fillText(o.t, o.x, o.y);
     }
-  } finally { box.remove(); }
+  });
+  return canvas;
+}
+
+async function imageFiche(j) {
+  const canvas = await dessinerFiche(j);
+  const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+  const nom = "AniGame - " + j.nom.replace(/[^\p{L}\p{N} _-]/gu, "").trim() + ".png";
+  const fichier = new File([blob], nom, { type: "image/png" });
+  const url = URL.createObjectURL(blob);
+
+  // Aperçu : le partage se fait au clic (le navigateur l'exige)
+  const fond = document.createElement("div");
+  fond.className = "apercu-image";
+  fond.innerHTML = `
+    <div class="apercu-boite">
+      <img src="${url}" alt="Aperçu de la fiche ${esc(j.nom)}">
+      <div class="row">
+        ${navigator.canShare && navigator.canShare({ files: [fichier] }) ? `<button class="btn whatsapp" type="button" data-a="partager">📤 Partager l'image</button>` : ""}
+        <a class="btn secondary" href="${url}" download="${esc(nom)}">⬇️ Télécharger</a>
+        <button class="btn secondary" type="button" data-a="fermer">✖ Fermer</button>
+      </div>
+    </div>`;
+  document.body.appendChild(fond);
+  const fermer = () => { fond.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); };
+  fond.addEventListener("click", async e => {
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (e.target === fond || a === "fermer") return fermer();
+    if (a === "partager") {
+      try { await navigator.share({ files: [fichier], title: j.nom }); } catch (err) { /* partage annulé */ }
+    }
+  });
 }
 
 /* ---------- Fiche d'un jeu ---------- */
@@ -236,7 +370,7 @@ async function initFiche() {
   const bi = document.getElementById("btnImage");
   bi.onclick = async () => {
     bi.disabled = true; const t = bi.textContent; bi.textContent = "Création de l'image…";
-    try { await imageFiche(j); } catch (e) { alert("Impossible de créer l'image (connexion ?). Utilise « Imprimer / PDF » à la place."); }
+    try { await imageFiche(j); } catch (e) { alert("Impossible de créer l'image sur cet appareil. Utilise « Imprimer / PDF » à la place."); }
     bi.disabled = false; bi.textContent = t;
   };
 }
