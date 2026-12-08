@@ -6,7 +6,7 @@ Copie ce bloc dans `data/jeux.js`, dans la section de la bonne catégorie.
   {
     id: "nom-du-jeu",              // unique, minuscules, tirets
     nom: "Nom du jeu",
-    categorie: "sportif",          // brise-glace | sportif | grand-jeu | calme | expression | deduction | musique | cooperation | jeu-tele
+    categorie: "sportif",          // brise-glace | sportif | grand-jeu | calme | expression | deduction | musique | cooperation | jeu-tele | enquete | nature | creatif
     moment: "activite",            // activite | veillee | les-deux
     lieu: "exterieur",             // interieur | exterieur | les-deux
     age: [8, 14],                  // âge min, âge max
@@ -22,6 +22,7 @@ Copie ce bloc dans `data/jeux.js`, dans la section de la bonne catégorie.
     ],
     variantes: ["Une variante."],
     conseils: ["Un conseil d'animateur."],
-    securite: "Points de vigilance (ou \"\" si rien)."
+    securite: "Points de vigilance (ou \"\" si rien).",
+    source: "D'où vient l'idée (facultatif)"
   },
 ```

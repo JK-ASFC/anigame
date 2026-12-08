@@ -10,11 +10,11 @@ Le site s'utilise dans le navigateur et s'installe comme une application sur And
 
 | Partie | Description |
 |---|---|
-| 📚 **Banque de jeux** | 35 fiches de jeux, avec recherche et filtres (catégorie, activité/veillée, intérieur/extérieur, âge, nombre de joueurs). Chaque fiche s'imprime. |
+| 📚 **Banque de jeux** | 123 fiches de jeux, avec recherche et filtres (catégorie, activité/veillée, intérieur/extérieur, âge, nombre de joueurs). Chaque fiche s'imprime. |
 | 🎮 **Jeux en ligne** | Tableau des scores (2 à 8 équipes), tirage d'équipes, tireur de lettres et de mots avec chrono, et bientôt le **Burger Quiz**. |
 | ➕ **Proposer un jeu** | Formulaire qui génère la fiche à ajouter à la banque. |
 
-Les 9 catégories sont : Brise-glace, Sportif, Grand jeu, Calme & réflexion, Expression & théâtre, Déduction & rôles, Musique, Coopération, Jeu télé.
+Les 12 catégories sont : Brise-glace, Sportif, Grand jeu, Calme & réflexion, Expression & théâtre, Déduction & rôles, Musique, Coopération, Jeu télé, Enquête & escape, Nature & sciences, Manuel & créatif.
 
 ## Installer l'application
 
@@ -40,7 +40,8 @@ anigame/
 ├── index.html              Banque de jeux (recherche + filtres)
 ├── jeu.html                Fiche d'un jeu (jeu.html?id=…)
 ├── contribuer.html         Formulaire « Proposer un jeu »
-├── data/jeux.js            ⭐ Toutes les fiches de jeux
+├── data/jeux.js            ⭐ Fiches de jeux de base
+├── data/jeux-drive.js      Fiches tirées du Drive LudoVALT (règles réécrites)
 ├── en-ligne/               Jeux et outils jouables
 │   ├── scores.html
 │   ├── equipes.html

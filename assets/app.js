@@ -9,7 +9,10 @@ const CATEGORIES = {
   "deduction": { nom: "Déduction & rôles", emoji: "🕵️" },
   "musique": { nom: "Musique", emoji: "🎵" },
   "cooperation": { nom: "Coopération", emoji: "🤝" },
-  "jeu-tele": { nom: "Jeu télé", emoji: "📺" }
+  "jeu-tele": { nom: "Jeu télé", emoji: "📺" },
+  "enquete": { nom: "Enquête & escape", emoji: "🔍" },
+  "nature": { nom: "Nature & sciences", emoji: "🌿" },
+  "creatif": { nom: "Manuel & créatif", emoji: "✂️" }
 };
 const MOMENTS = { "activite": "Activité", "veillee": "Veillée", "les-deux": "Activité & veillée" };
 const LIEUX = { "interieur": "Intérieur", "exterieur": "Extérieur", "les-deux": "Intérieur & extérieur" };
@@ -100,8 +103,13 @@ function initBanque() {
       </a>`).join("") : `<p class="empty">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`;
   }
   render();
+  const majCompteur = () => { const n = document.getElementById("nbJeux"); if (n) n.textContent = "🎲 " + jeux.length + " jeux"; };
+  majCompteur();
   if (window.DB) DB.jeux().then(liste => {
-    if (liste.length) { jeux = liste; window.JEUX = liste; render(); const n = document.getElementById("nbJeux"); if (n) n.textContent = "🎲 " + liste.length + " jeux"; }
+    // La base complète et remplace la liste intégrée (même id = version de la base)
+    const parId = new Map(jeux.map(x => [x.id, x]));
+    liste.forEach(x => parId.set(x.id, x));
+    jeux = [...parId.values()]; window.JEUX = jeux; render(); majCompteur();
   }).catch(() => { /* hors ligne : on garde la liste intégrée */ });
 }
 
@@ -138,6 +146,7 @@ async function initFiche() {
     ${j.variantes && j.variantes.length ? `<h2>🔀 Variantes</h2>${list(j.variantes)}` : ""}
     ${j.conseils && j.conseils.length ? `<h2>💡 Conseils d'anim'</h2>${list(j.conseils)}` : ""}
     ${j.securite ? `<h2>🛟 Sécurité</h2><p class="securite">${esc(j.securite)}</p>` : ""}
+    ${j.source ? `<p class="source">📚 ${esc(j.source)}</p>` : ""}
     <div class="actions">
       <a class="btn secondary" href="index.html">← Tous les jeux</a>
       ${j.id === "burger-quiz" ? `<a class="btn" href="en-ligne/burger-quiz/">🍔 Jouer en ligne</a>` : ""}

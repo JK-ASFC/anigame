@@ -129,6 +129,9 @@ select { font: inherit; font-weight: 700; padding: .4rem .7rem; border-radius: 1
 [data-cat="musique"] { --c: #ff9a3c; }
 [data-cat="cooperation"] { --c: #a6e05a; }
 [data-cat="jeu-tele"] { --c: #ffd02b; }
+[data-cat="enquete"] { --c: #c08bff; }
+[data-cat="nature"] { --c: #7cc96b; }
+[data-cat="creatif"] { --c: #ff8fa3; }
 
 /* ───── Cartes : fiches scotchées par terre ───── */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.9rem 1.5rem; }
@@ -369,3 +372,5 @@ main > p.count { color: var(--craie-dim); }
 .salle .btn { font-size: .95rem; padding: .5rem 1rem; }
 details summary { cursor: pointer; font-weight: 800; margin: .4rem 0; }
 @media (max-width: 640px) { .salle .row .btn { flex: 1 1 100%; justify-content: center; } }
+
+.fiche .source { margin-top: 1.4rem; font-size: .88rem; color: var(--muted); font-style: italic; }

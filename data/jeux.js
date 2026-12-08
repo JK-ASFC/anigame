@@ -5,7 +5,7 @@
  * et colle-le dans la liste ci-dessous (attention aux virgules).
  *
  * Valeurs possibles :
- *  categorie : brise-glace | sportif | grand-jeu | calme | expression | deduction | musique | cooperation | jeu-tele
+ *  categorie : brise-glace | sportif | grand-jeu | calme | expression | deduction | musique | cooperation | jeu-tele | enquete | nature | creatif
  *  moment    : activite | veillee | les-deux
  *  lieu      : interieur | exterieur | les-deux
  *  energie   : calme | moyen | intense
