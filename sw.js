@@ -1,6 +1,6 @@
 /* Service worker AniGame : rend le site utilisable hors ligne une fois installé.
  * Pense à augmenter VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = "anigame-v12";
+const VERSION = "anigame-v13";
 const FICHIERS = [
   "./",
   "./index.html",
@@ -55,6 +55,7 @@ const FICHIERS = [
   "./data/societe.js",
   "./data/societe-2.js",
   "./data/jeux-complements.js",
+  "./data/jeux-nextanim.js",
   "./data/cartes-tel.js",
   "./en-ligne/outil.html",
   "./en-ligne/outils.js",
