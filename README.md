@@ -1,5 +1,7 @@
 # 🎲 AniGame
 
+🌐 **Site : https://jk-asfc.github.io/anigame/**
+
 **La banque de jeux des animateurs de colo.** Des règles prêtes à l'emploi pour les activités et les veillées, classées par catégorie, âge, nombre de joueurs et lieu, plus des jeux et outils jouables directement en ligne.
 
 Le site s'utilise dans le navigateur et s'installe comme une application sur Android, iPhone, iPad, PC et Mac. Il fonctionne ensuite hors connexion, ce qui est pratique en colo quand le réseau ne passe pas.
