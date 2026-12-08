@@ -6,7 +6,13 @@
   const racine = document.currentScript.src.replace(/assets\/pwa\.js.*$/, "");
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register(racine + "sw.js", { scope: racine }).catch(() => { });
+    navigator.serviceWorker.register(racine + "sw.js", { scope: racine, updateViaCache: "none" })
+      .then(reg => { reg.update(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update(); }); })
+      .catch(() => { });
+    /* Quand une nouvelle version du site est installée, on recharge une fois pour l'afficher tout de suite */
+    let recharge = false;
+    const avaitControleur = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (avaitControleur && !recharge) { recharge = true; location.reload(); } });
   }
 
   const dejaInstallee = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
