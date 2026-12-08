@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Éditeur de fiche – AniGame</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800;900&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2c3642">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AniGame">
+  <script src="assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">Ani<span>Game</span></a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="index.html"><span class="ico" aria-hidden="true">📚</span> <span class="long">Banque de jeux</span><span class="court">Jeux</span></a>
+        <a href="en-ligne/"><span class="ico" aria-hidden="true">🎮</span> <span class="long">Jeux en ligne</span><span class="court">En ligne</span></a>
+        <a href="contribuer.html"><span class="ico" aria-hidden="true">➕</span> <span class="long">Proposer un jeu</span><span class="court">Proposer</span></a>
+        <a href="compte.html"><span class="ico" aria-hidden="true">👤</span> <span class="long">Compte</span><span class="court">Compte</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="editeur"><p class="count">Chargement…</p></div>
+  </main>
+  <footer>AniGame – fait par des animateurs/ices, pour des animateurs/ices.</footer>
+  <script src="data/jeux.js"></script>
+  <script src="data/jeux-drive.js"></script>
+  <script src="data/jeux-web.js"></script>
+  <script src="data/jeux-ages.js"></script>
+  <script src="data/pjpc.js"></script>
+  <script src="data/jeux-details.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/db.js"></script>
+  <script src="assets/auth.js"></script>
+  <script src="assets/editeur.js"></script>
+  
+</body>
+</html>

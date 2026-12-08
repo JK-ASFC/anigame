@@ -25,7 +25,9 @@ const DB = (() => {
     id: j.id, nom: j.nom, categorie: j.categorie, moment: j.moment, lieu: j.lieu,
     age: [j.age_min, j.age_max], joueurs: [j.joueurs_min, j.joueurs_max], duree: j.duree, energie: j.energie,
     materiel: j.materiel || [], but: j.but, deroulement: j.deroulement || [], variantes: j.variantes || [],
-    conseils: j.conseils || [], securite: j.securite || ""
+    conseils: j.conseils || [], securite: j.securite || "",
+    type: j.type || "jeu", sections: j.sections || undefined, paroles: j.paroles || undefined, source: j.source || undefined,
+    edite: !!j.edite, supprime: !!j.supprime || j.publie === false, updated_at: j.updated_at
   });
 
   /* Code de salle : 6 caractères faciles à dicter (sans 0/O, 1/I) */

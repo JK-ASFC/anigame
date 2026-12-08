@@ -82,6 +82,24 @@ Pour **modifier ou masquer un jeu**, passer par **Table Editor → jeux** (colon
 
 > ⚠️ L'offre gratuite met le projet en pause après 7 jours sans aucune visite. On le réveille d'un clic depuis le tableau de bord Supabase.
 
+## Comptes et modification des fiches
+
+| Rôle | Ce qu'il ou elle peut faire |
+|---|---|
+| Visiteur/euse | Consulter, imprimer, partager, jouer, proposer un jeu, **demander un compte** (page 👤 Compte) |
+| En attente | Compte créé, en attente de validation : mêmes droits qu'un visiteur |
+| ✏️ Éditeur/ice | **Modifier** n'importe quelle fiche et **créer** de nouvelles fiches |
+| 👑 Admin | Tout, plus **supprimer et restaurer** des fiches, **valider ou refuser** les comptes, changer les rôles, redéfinir un mot de passe, **publier ou refuser** les jeux proposés |
+
+- Les droits sont vérifiés par la base (règles RLS), pas seulement par l'affichage.
+- Chaque modification est archivée dans `jeux_historique` : on peut toujours revenir en arrière.
+- Une fiche supprimée est seulement masquée et se restaure depuis l'espace admin.
+- Pas d'e-mail de confirmation : la demande crée un compte en attente, que l'admin valide sur le site.
+- Mot de passe oublié : un·e admin en définit un nouveau (bouton 🔑), la personne le change ensuite dans son compte.
+
+**Nommer un premier admin** (une seule fois) : créer son compte sur la page Compte, puis dans Supabase → SQL Editor :
+`update profils set role = 'admin' where email = 'ton@email.fr';`
+
 ## Ajouter un jeu
 
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) et le modèle [docs/modele-jeu.md](docs/modele-jeu.md).

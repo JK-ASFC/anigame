@@ -126,11 +126,20 @@ function initBanque() {
 }
 
 /* La base complète la liste intégrée ; les explications détaillées restent toujours appliquées */
-function fusionnerJeux(locaux, base) {
+/* Fusion liste intégrée + base :
+ *  - fiche modifiée sur le site (edite) : la version de la base remplace celle du site ;
+ *  - fiche supprimée : elle disparaît ;
+ *  - sinon la version intégrée (plus complète) reste, la base n'ajoute que les fiches nouvelles. */
+function fusionnerJeux(locaux, base, garderSupprimes) {
   const parId = new Map(locaux.map(x => [x.id, x]));
-  base.forEach(x => parId.set(x.id, Object.assign({}, parId.get(x.id) || {}, x)));
   const D = window.DETAILS_JEUX || {};
-  return [...parId.values()].map(x => D[x.id] ? Object.assign(x, D[x.id]) : x);
+  base.forEach(x => {
+    const local = parId.get(x.id);
+    const propre = Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined));
+    if (x.edite || !local) parId.set(x.id, x.edite ? propre : (D[x.id] ? Object.assign(propre, D[x.id]) : propre));
+    if (x.supprime) { if (garderSupprimes) parId.set(x.id, Object.assign({}, local || {}, propre)); else parId.delete(x.id); }
+  });
+  return [...parId.values()];
 }
 function filtrerDepuisURL(jeux) {
   const p = new URLSearchParams(location.search);
@@ -373,8 +382,16 @@ async function imageFiche(j) {
 async function initFiche() {
   const id = new URLSearchParams(location.search).get("id");
   let j = (window.JEUX || []).find(x => x.id === id) || null;
-  if (window.DB) { try { const b = await DB.jeu(id); if (b) j = fusionnerJeux(j ? [j] : [], [b])[0]; } catch (e) { } }
+  if (window.DB) { try { const b = await DB.jeu(id); if (b) j = fusionnerJeux(j ? [j] : [], [b], true)[0]; } catch (e) { } }
   const el = document.getElementById("fiche");
+  if (j && j.supprime) {
+    const p = window.Auth ? await Auth.init() : null;
+    el.innerHTML = `<p class="empty" style="color:var(--ink)">🗑️ Cette fiche a été supprimée.</p>
+      <div class="actions">${p && Auth.estAdmin() ? `<button class="btn" id="restaurer">♻️ Restaurer la fiche</button>` : ""}<a class="btn secondary" href="index.html">← Tous les jeux</a></div>`;
+    const r = document.getElementById("restaurer");
+    if (r) r.onclick = async () => { await Auth.restaurerJeu(j.id); location.reload(); };
+    return;
+  }
   if (!j) { el.innerHTML = `<p class="empty">Jeu introuvable. <a href="index.html">Retour à la banque</a></p>`; return; }
   document.title = j.nom + " – AniGame";
   el.dataset.cat = j.categorie;
@@ -387,6 +404,20 @@ async function initFiche() {
       <button class="btn secondary" id="btnImage" type="button">🖼️ Image de la fiche</button>
     </div>`;
   document.getElementById("btnImprimer").onclick = () => window.print();
+  if (window.Auth) Auth.init().then(p => {
+    if (!p || !Auth.estEditeur()) return;
+    const zone = el.querySelector(".actions");
+    const b = document.createElement("a"); b.className = "btn"; b.style.setProperty("--b", "#9a63ff"); b.href = "editeur.html?id=" + encodeURIComponent(j.id); b.textContent = "✏️ Modifier la fiche";
+    zone.prepend(b);
+    if (Auth.estAdmin()) {
+      const s = document.createElement("button"); s.className = "btn"; s.type = "button"; s.textContent = "🗑️ Supprimer";
+      s.onclick = async () => {
+        if (!confirm("Supprimer la fiche « " + j.nom + " » ? Elle pourra être restaurée depuis l'espace admin.")) return;
+        try { await Auth.supprimerJeu(j); location.href = "index.html"; } catch (e) { alert(e.message); }
+      };
+      zone.appendChild(s);
+    }
+  });
   document.getElementById("btnWA").href = "https://wa.me/?text=" + encodeURIComponent(texteWhatsApp(j));
   const bi = document.getElementById("btnImage");
   bi.onclick = async () => {

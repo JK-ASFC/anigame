@@ -512,3 +512,12 @@ select { border-width: 2px; box-shadow: none; }
 .paroles p { margin: 0; }
 .paroles p.saut { height: .8rem; }
 @media print { .paroles { font-size: 11.5pt; break-inside: avoid; } }
+
+/* Compte & éditeur */
+.ligne-admin { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .7rem 0; border-bottom: 1px solid #eee; }
+.ligne-admin:last-child { border-bottom: 0; }
+.ligne-admin .btn { font-size: .9rem; padding: .45rem .8rem; }
+.panel input[type="email"], .panel input[type="password"] { font: inherit; width: 100%; margin-top: .3rem; padding: .65rem .9rem; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
+.section-edit { background: #f7f5ee; border-radius: 14px; padding: .7rem; display: grid; gap: .5rem; }
+.section-edit textarea { min-height: 110px; }
+#compte h1, main > h1 { color: var(--craie); }
