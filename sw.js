@@ -1,7 +1,11 @@
 /* Service worker AniGame : rend le site utilisable hors ligne une fois installé.
  * Pense à augmenter VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = "anigame-v15";
+const VERSION = "anigame-v17";
 const FICHIERS = [
+  "./data/dist/fiches.js",
+  "./data/dist/liste-jeux.js",
+  "./data/dist/liste-societe.js",
+  "./assets/schemas.js",
   "./",
   "./index.html",
   "./jeu.html",
@@ -47,15 +51,6 @@ const FICHIERS = [
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png",
   "./assets/icons/favicon-32.png",
-  "./data/jeux.js",
-  "./data/jeux-drive.js",
-  "./data/jeux-web.js",
-  "./data/jeux-ages.js",
-  "./data/pjpc.js",
-  "./data/societe.js",
-  "./data/societe-2.js",
-  "./data/jeux-complements.js",
-  "./data/jeux-nextanim.js",
   "./data/cartes-tel.js",
   "./en-ligne/outil.html",
   "./en-ligne/outils.js",
@@ -66,7 +61,6 @@ const FICHIERS = [
   "./en-ligne/tel/code-secret.html",
   "./en-ligne/tel/code-secret.js",
   "./societe.html",
-  "./data/jeux-details.js",
   "./imprimer.html",
   "./en-ligne/",
   "./en-ligne/index.html",

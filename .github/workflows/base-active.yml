@@ -1,0 +1,52 @@
+# Garde la base Supabase gratuite active (elle se met en pause après ~7 jours sans activité)
+# et sauvegarde les fiches de la base dans la branche « sauvegardes ».
+name: Base active et sauvegarde
+
+on:
+  schedule:
+    - cron: "17 4 * * 1,4"   # lundi et jeudi, 4 h 17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SUPABASE_URL: https://jshqgbkbtneovvbxpofe.supabase.co
+  # clé publique (la même que celle du site) : elle ne donne accès qu'à ce que les règles de la base autorisent
+  SUPABASE_CLE: sb_publishable_Bis0LUhCOSne_MPWlo7V3A_uXcsAJax
+
+jobs:
+  ping-et-sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Réveiller la base
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$SUPABASE_URL/rest/v1/jeux?select=id&limit=1" -H "apikey: $SUPABASE_CLE")
+            echo "Réponse : $code"; [ "$code" = "200" ] && exit 0; sleep 20
+          done
+          echo "::warning::La base ne répond pas : elle est peut-être en pause. Ouvre le tableau de bord Supabase pour la relancer."
+          exit 1
+
+      - name: Exporter les fiches
+        run: |
+          mkdir -p export
+          curl -sf "$SUPABASE_URL/rest/v1/jeux?select=*&order=id" -H "apikey: $SUPABASE_CLE" -o export/jeux.json
+          curl -sf "$SUPABASE_URL/rest/v1/jeux_historique?select=*&order=id" -H "apikey: $SUPABASE_CLE" -o export/historique.json || echo "[]" > export/historique.json
+          python3 -c "import json;print(len(json.load(open('export/jeux.json'))),'fiches exportées')"
+
+      - name: Enregistrer dans la branche « sauvegardes »
+        run: |
+          git config user.name "AniGame (sauvegarde)"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin sauvegardes || true
+          if git rev-parse --verify origin/sauvegardes >/dev/null 2>&1; then git checkout -B sauvegardes origin/sauvegardes; else git checkout --orphan sauvegardes; git rm -rf . >/dev/null; fi
+          jour=$(date -u +%Y-%m-%d)
+          mkdir -p "$jour"
+          cp export/jeux.json "$jour/jeux.json"; cp export/historique.json "$jour/historique.json"
+          cp export/jeux.json derniere-sauvegarde.json
+          # on garde les 26 dernières sauvegardes (environ 3 mois)
+          ls -d 20??-??-?? 2>/dev/null | sort | head -n -26 | xargs -r git rm -rq
+          git add -A
+          git diff --cached --quiet && echo "Rien de nouveau" || git commit -qm "Sauvegarde du $jour"
+          git push -q origin sauvegardes

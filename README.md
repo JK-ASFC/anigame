@@ -106,3 +106,14 @@ Pour **modifier ou masquer un jeu**, passer par **Table Editor → jeux** (colon
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) et le modèle [docs/modele-jeu.md](docs/modele-jeu.md).
 
 > ⚠️ Après chaque modification du site, augmenter `VERSION` dans `sw.js` (`anigame-v1` → `anigame-v2`…) pour que les applis installées récupèrent la mise à jour.
+
+
+## ⚙️ Fonctionnement technique (à lire avant de modifier les données)
+
+- **Les fiches** sont écrites dans `data/*.js`. Le site charge des paquets compacts, regroupés dans `data/dist/`.
+  Après une modification, lancer `node outils/construire.js` (la GitHub Action « Construire les données » le fait aussi toute seule à chaque envoi sur `main`).
+- **Base toujours active** : l'Action « Base active et sauvegarde » interroge Supabase deux fois par semaine (sinon un projet gratuit se met en pause)
+  et enregistre une copie des fiches de la base dans la branche `sauvegardes` (les 26 dernières sont gardées).
+- **Médias** : les éditeurs/ices ajoutent images, sons et vidéos (50 Mo maximum par fichier, images compressées automatiquement) ou des liens YouTube.
+  Les fichiers sont dans l'espace de stockage Supabase `medias` (1 Go gratuit) : pour les longues vidéos, préférer YouTube.
+- **Schémas de terrain** : `assets/schemas.js` (attribués automatiquement aux jeux connus, ou choisis dans l'éditeur).

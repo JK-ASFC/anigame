@@ -49,6 +49,15 @@ async function initEditeur() {
       <div><b>Sections détaillées</b> <span class="count">(rôles, script, exemples… « Mot : explication » met le mot en gras)</span>
         <div id="sections" style="display:grid;gap:.7rem;margin-top:.5rem"></div>
         <button class="btn secondary" type="button" id="ajSection" style="margin-top:.6rem">➕ Ajouter une section</button></div>
+      <div class="zone-medias"><b>🎬 Images, sons et vidéos</b> <span class="count">(photos du terrain, musique du jeu, vidéo d'explication… 50 Mo maximum par fichier)</span>
+        <div id="listeMedias" class="liste-medias"></div>
+        <div class="row" style="flex-wrap:wrap;gap:.5rem;margin-top:.5rem">
+          <label class="btn secondary" style="cursor:pointer">📷 Ajouter des fichiers<input type="file" id="fichiers" accept="image/*,audio/*,video/*" multiple hidden></label>
+        </div>
+        <div class="row" style="gap:.5rem;margin-top:.5rem"><input type="url" id="lienYt" placeholder="Coller un lien YouTube (https://youtu.be/…)" style="flex:1;min-width:0"><button class="btn secondary" type="button" id="ajYt">▶️ Ajouter</button></div>
+        <p class="count" id="etatMedias"></p>
+      </div>
+      <label>Schéma du terrain <span class="count">(facultatif)</span><select id="schema"><option value="">Automatique / aucun</option>${(window.SCHEMAS_TYPES || []).map(s => `<option value="${s}" ${j.schema === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>
       <label>Variantes <span class="count">(une par ligne)</span><textarea id="variantes">${esc(versTexte(j.variantes))}</textarea></label>
       <label>Conseils d'anim' <span class="count">(un par ligne)</span><textarea id="conseils">${esc(versTexte(j.conseils))}</textarea></label>
       <label>Sécurité<textarea id="securite" style="min-height:70px">${esc(j.securite || "")}</textarea></label>
@@ -70,6 +79,35 @@ async function initEditeur() {
   $e("ajSection").onclick = () => ajouter();
   const majType = () => $e("zParoles").style.display = $e("type").value === "chant" || $e("paroles").value.trim() ? "" : "none";
   $e("type").onchange = majType; majType();
+
+  // Médias
+  let medias = (j.medias || []).slice(); const aSupprimer = [];
+  const ico = { image: "🖼️", audio: "🎧", video: "🎞️", youtube: "▶️" };
+  const majMedias = () => {
+    $e("listeMedias").innerHTML = medias.length ? medias.map((m, i) => `<div class="media-edit">
+      ${m.type === "image" ? `<img src="${esc(m.url)}" alt="">` : `<span class="media-ico">${ico[m.type] || "📎"}</span>`}
+      <input type="text" value="${esc(m.titre || "")}" placeholder="Légende (facultatif)" data-t="${i}">
+      <button type="button" class="btn secondary" data-h="${i}" title="Monter">⬆️</button><button type="button" class="btn secondary" data-x="${i}" title="Retirer">🗑️</button></div>`).join("") : `<p class="count">Aucun média pour l'instant.</p>`;
+    $e("listeMedias").querySelectorAll("[data-t]").forEach(x => x.oninput = () => medias[+x.dataset.t].titre = x.value);
+    $e("listeMedias").querySelectorAll("[data-x]").forEach(x => x.onclick = () => { const m = medias.splice(+x.dataset.x, 1)[0]; if (m.chemin) aSupprimer.push(m.chemin); majMedias(); });
+    $e("listeMedias").querySelectorAll("[data-h]").forEach(x => x.onclick = () => { const i = +x.dataset.h; if (i) { [medias[i - 1], medias[i]] = [medias[i], medias[i - 1]]; majMedias(); } });
+  };
+  majMedias();
+  const idJeu = () => id || sansAccent($e("nom").value || "nouveau").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "nouveau";
+  $e("fichiers").onchange = async ev => {
+    const fs = [...ev.target.files]; ev.target.value = "";
+    for (const [k, f] of fs.entries()) {
+      $e("etatMedias").textContent = `⏳ Envoi ${k + 1}/${fs.length} : ${f.name}…`;
+      try { medias.push(await Auth.envoyerMedia(f, idJeu())); majMedias(); }
+      catch (er) { $e("etatMedias").textContent = "⚠️ " + f.name + " : " + er.message; return; }
+    }
+    $e("etatMedias").textContent = "✅ Envoyé ! Pense à enregistrer la fiche.";
+  };
+  $e("ajYt").onclick = () => {
+    const u = $e("lienYt").value.trim();
+    if (!idYoutube(u)) return $e("etatMedias").textContent = "⚠️ Ce lien n'est pas un lien YouTube valide.";
+    medias.push({ type: "youtube", url: u, titre: "" }); $e("lienYt").value = ""; $e("etatMedias").textContent = "✅ Vidéo ajoutée. Pense à enregistrer la fiche."; majMedias();
+  };
   const majFam = () => $e("zFamille").style.display = $e("categorie").value === "societe" ? "" : "none";
   $e("categorie").onchange = majFam; majFam();
 
@@ -83,13 +121,14 @@ async function initEditeur() {
       but: $e("but").value.trim(), materiel: lignes($e("materiel").value), deroulement: lignes($e("deroulement").value),
       variantes: lignes($e("variantes").value), conseils: lignes($e("conseils").value), securite: $e("securite").value.trim(), source: $e("source").value.trim(),
       paroles: $e("paroles").value.trim() ? $e("paroles").value.replace(/\s+$/, "").split(/\r?\n/).map(s => s.trim()) : [],
+      medias, schema: $e("schema").value || null,
       sections: [...zs.querySelectorAll(".section-edit")].map(d => ({ titre: d.querySelector(".sTitre").value.trim(), items: lignes(d.querySelector(".sItems").value) })).filter(s => s.titre && s.items.length)
     };
     if (nouveau.id.length < 2) return $e("err").textContent = "Donne un nom au jeu.";
     if (nouveau.age[0] > nouveau.age[1] || nouveau.joueurs[0] > nouveau.joueurs[1]) return $e("err").textContent = "Vérifie les âges et le nombre de joueurs (min ≤ max).";
     if (!id && (window.JEUX || []).some(x => x.id === nouveau.id)) nouveau.id += "-" + Math.random().toString(36).slice(2, 5);
     const b = e.target.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Enregistrement…";
-    try { await Auth.sauverJeu(nouveau); location.href = "jeu.html?id=" + encodeURIComponent(nouveau.id); }
+    try { await Auth.sauverJeu(nouveau); await Auth.supprimerMedias(aSupprimer).catch(() => { }); location.href = "jeu.html?id=" + encodeURIComponent(nouveau.id); }
     catch (er) { $e("err").textContent = er.message; b.disabled = false; b.textContent = "💾 Enregistrer"; }
   };
 }

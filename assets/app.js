@@ -70,7 +70,7 @@ function initBanque(opts = {}) {
   const groupes = opts.groupes || ORDRE_CATEGORIES.filter(k => CATEGORIES[k]).map(k => ({ cle: k, ...CATEGORIES[k] }));
   let jeux = (window.JEUX || []).filter(inclure);
   const $ = id => document.getElementById(id);
-  const state = { q: "", cat: "", moment: "", lieu: "", age: "", joueurs: "", type: "" };
+  const state = { q: "", cat: "", moment: "", lieu: "", age: "", joueurs: "", type: "", rapide: "" };
   const ouverts = new Set();
 
   // Puces de raccourci vers une catégorie
@@ -95,6 +95,28 @@ function initBanque(opts = {}) {
   zoneSel.className = "cat-mobile";
   zoneSel.innerHTML = `<span>📂 Catégorie</span><select id="catSel"><option value="">Toutes les catégories (${jeux.filter(inclure).length})</option>${groupes.map(g => `<option value="${esc(g.cle)}">${g.emoji} ${esc(g.nom)} (${jeux.filter(j => inclure(j) && groupeDe(j) === g.cle).length})</option>`).join("")}</select>`;
   chips.after(zoneSel);
+
+  // Filtres rapides (cumulables)
+  const RAPIDES = opts.rapides === false ? {} : {
+    "sans-materiel": ["🙌 Sans matériel", j => !(j.materiel || []).filter(m => !/^(rien|aucun|aucun matériel|rien du tout)\b/i.test(m)).length],
+    "court": ["⏱️ Moins de 10 min", j => (j.duree || 99) <= 10],
+    "pluie": ["🌧️ Il pleut", j => j.lieu !== "exterieur"],
+    "grand-groupe": ["👥 Grand groupe (25+)", j => (j.joueurs || [0, 0])[1] >= 25],
+    "petits": ["🧸 Pour les 3-6 ans", j => ageOK(j, "3-6")]
+  };
+  const actifs = () => state.rapide ? state.rapide.split(",").filter(k => RAPIDES[k]) : [];
+  let zoneRap = null;
+  if (Object.keys(RAPIDES).length) {
+    zoneRap = document.createElement("div");
+    zoneRap.className = "rapides"; zoneRap.setAttribute("role", "group"); zoneRap.setAttribute("aria-label", "Filtres rapides");
+    zoneRap.innerHTML = `<span class="rapides-titre">⚡ Filtres rapides</span>` + Object.entries(RAPIDES).map(([k, [l]]) => `<button type="button" class="rapide" data-r="${k}" aria-pressed="false">${l}</button>`).join("");
+    zoneSel.after(zoneRap);
+    zoneRap.querySelectorAll(".rapide").forEach(b => b.onclick = () => {
+      const s = new Set(actifs()); s.has(b.dataset.r) ? s.delete(b.dataset.r) : s.add(b.dataset.r);
+      state.rapide = [...s].join(","); majRapides(); save(); render();
+    });
+  }
+  const majRapides = () => zoneRap && zoneRap.querySelectorAll(".rapide").forEach(b => b.setAttribute("aria-pressed", actifs().includes(b.dataset.r)));
   const sel = zoneSel.querySelector("select");
   sel.onchange = () => {
     state.cat = sel.value;
@@ -107,7 +129,7 @@ function initBanque(opts = {}) {
   Object.keys(state).forEach(k => { if (p.get(k)) state[k] = p.get(k); });
   ["q", "moment", "lieu", "age", "joueurs", "type"].forEach(id => { if ($(id)) $(id).value = state[id]; });
   chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.val === state.cat));
-  sel.value = state.cat;
+  sel.value = state.cat; majRapides();
   ["q", "moment", "lieu", "age", "joueurs", "type"].filter(id => $(id)).forEach(id =>
     $(id).addEventListener("input", e => { state[id] = e.target.value.trim(); save(); render(); }));
   $("reset").onclick = () => { location.search = ""; };
@@ -126,6 +148,7 @@ function initBanque(opts = {}) {
 
   function match(j) {
     if (state.cat && groupeDe(j) !== state.cat) return false;
+    for (const k of actifs()) if (!RAPIDES[k][1](j)) return false;
     if (state.moment && !(j.moment === state.moment || j.moment === "les-deux")) return false;
     if (state.lieu && !(j.lieu === state.lieu || j.lieu === "les-deux")) return false;
     if (!ageOK(j, state.age)) return false;
@@ -140,7 +163,7 @@ function initBanque(opts = {}) {
 
   function render() {
     const list = jeux.filter(match).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-    const filtre = !!(state.q || state.cat || state.moment || state.lieu || state.age || state.joueurs || state.type);
+    const filtre = !!(state.q || state.cat || state.moment || state.lieu || state.age || state.joueurs || state.type || state.rapide);
     $("count").textContent = list.length + (list.length > 1 ? " jeux" : " jeu");
     if (!list.length) { $("results").innerHTML = `<p class="empty">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`; return; }
     const connus = new Set(groupes.map(g => g.cle));
@@ -150,11 +173,20 @@ function initBanque(opts = {}) {
       const ouvert = filtre || ouverts.has(g.cle);
       return `<details class="groupe" id="groupe-${esc(g.cle)}" data-cle="${esc(g.cle)}" data-cat="${esc(g.cle)}" ${ouvert ? "open" : ""}>
         <summary><span class="g-emoji">${g.emoji}</span><span class="g-nom">${esc(g.nom)}</span><span class="g-nb">${l.length}</span></summary>
-        <div class="grid">${l.map(j => carteHTML(j, opts.groupes ? g : null)).join("")}</div>
+        <div class="grid">${ouvert ? l.map(j => carteHTML(j, opts.groupes ? g : null)).join("") : ""}</div>
       </details>`;
     }).join("");
     $("results").innerHTML = html;
-    $("results").querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => d.open ? ouverts.add(d.dataset.cle) : ouverts.delete(d.dataset.cle)));
+    /* les cartes d'une catégorie fermée ne sont créées qu'à l'ouverture : la page s'affiche bien plus vite */
+    $("results").querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => {
+      if (!d.open) return ouverts.delete(d.dataset.cle);
+      ouverts.add(d.dataset.cle);
+      const grille = d.querySelector(".grid");
+      if (!grille.children.length) {
+        const g = [...groupes, { cle: "__autres" }].find(x => x.cle === d.dataset.cle);
+        grille.innerHTML = list.filter(j => d.dataset.cle === "__autres" ? !connus.has(groupeDe(j)) : groupeDe(j) === d.dataset.cle).map(j => carteHTML(j, opts.groupes ? g : null)).join("");
+      }
+    }));
   }
   render();
   const majCompteur = () => {
@@ -211,6 +243,25 @@ function itemHTML(x) {
   const s = esc(x), i = s.indexOf(" : ");
   return i > 0 && i < 60 ? `<b>${s.slice(0, i)}</b> : ${s.slice(i + 3)}` : s;
 }
+/* Médias : images, audios, vidéos et liens YouTube */
+function idYoutube(u) {
+  const m = String(u || "").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function mediasHTML(j) {
+  const M = (j.medias || []).filter(m => m && m.url);
+  if (!M.length) return "";
+  const titre = m => m.titre ? `<figcaption>${esc(m.titre)}</figcaption>` : "";
+  const un = m => {
+    if (m.type === "youtube") { const id = idYoutube(m.url); return id ? `<figure class="media media-yt"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(m.titre || "Vidéo YouTube")}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${titre(m)}</figure>` : ""; }
+    if (m.type === "image") return `<figure class="media media-img"><a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="${esc(m.titre || j.nom)}" loading="lazy"></a>${titre(m)}</figure>`;
+    if (m.type === "audio") return `<figure class="media media-audio">${titre(m) || `<figcaption>🎧 Audio</figcaption>`}<audio controls preload="none" src="${esc(m.url)}"></audio></figure>`;
+    if (m.type === "video") return `<figure class="media media-video"><video controls preload="metadata" playsinline src="${esc(m.url)}"></video>${titre(m)}</figure>`;
+    return "";
+  };
+  return `<section class="bloc medias"><h2>🎬 Images, sons et vidéos</h2><div class="medias-grille">${M.map(un).join("")}</div></section>`;
+}
+
 function ficheHTML(j, base = "") {
   let cat = CATEGORIES[j.categorie] || { nom: j.categorie, emoji: "🎲" };
   if (j.categorie === "societe") { const f = (window.FAMILLES_SOCIETE || []).find(x => x.cle === j.famille); if (f) cat = { nom: "Jeu de société · " + f.nom, emoji: f.emoji }; }
@@ -242,6 +293,8 @@ function ficheHTML(j, base = "") {
     ${j.paroles ? `<section class="bloc"><h2>🎤 Paroles</h2><div class="paroles">${j.paroles.map(l => l ? `<p>${esc(l)}</p>` : `<p class="saut"></p>`).join("")}</div></section>` : ""}
     ${sectionsAvant.map(rendreSection).join("")}
     <section class="bloc"><h2>${j.type === "chant" ? "🙌 Comment l'animer" : j.categorie === "societe" ? "🎯 Comment jouer" : "📋 Déroulement"}</h2>${list(j.deroulement, "ol")}</section>
+    ${window.schemaHTML ? schemaHTML(j) : ""}
+    ${mediasHTML(j)}
     ${sections}
     ${j.variantes && j.variantes.length ? `<section class="bloc"><h2>🔀 Variantes</h2>${list(j.variantes)}</section>` : ""}
     ${j.conseils && j.conseils.length ? `<section class="bloc"><h2>💡 Conseils d'anim'</h2>${list(j.conseils)}</section>` : ""}
@@ -265,6 +318,7 @@ function texteWhatsApp(j) {
   if (j.variantes && j.variantes.length) { L.push("🔀 *Variantes*"); j.variantes.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.conseils && j.conseils.length) { L.push("💡 *Conseils*"); j.conseils.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.securite) { L.push("🛟 *Sécurité*", j.securite, ""); }
+  if (j.medias && j.medias.length) { L.push("🎬 *Médias*"); j.medias.forEach(m => L.push("• " + (m.titre ? m.titre + " : " : "") + m.url)); L.push(""); }
   L.push("👉 Fiche complète : " + location.origin + location.pathname.replace(/[^/]*$/, "") + "jeu.html?id=" + j.id);
   return L.join("\n");
 }

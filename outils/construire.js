@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+/*
+ * Regroupe les fichiers de data/ en paquets compacts pour un chargement rapide sur téléphone.
+ *   node outils/construire.js
+ * À relancer après chaque modification d'un fichier de data/ (une GitHub Action le fait aussi automatiquement).
+ */
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const racine = path.join(__dirname, "..");
+const SOURCES = ["jeux", "jeux-drive", "jeux-web", "jeux-ages", "pjpc", "jeux-complements", "jeux-nextanim", "societe", "societe-2", "jeux-details"];
+const ctx = { window: { JEUX: [] } }; vm.createContext(ctx);
+for (const f of SOURCES) vm.runInContext(fs.readFileSync(path.join(racine, "data", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
+const W = ctx.window, J = W.JEUX;
+
+// contrôle : identifiants uniques et champs obligatoires
+const vus = new Set();
+for (const j of J) {
+  if (vus.has(j.id)) throw new Error("Identifiant en double : " + j.id);
+  vus.add(j.id);
+  for (const k of ["nom", "categorie", "age", "joueurs", "but", "deroulement"]) if (j[k] == null) throw new Error(`Champ « ${k} » manquant : ${j.id}`);
+}
+
+const LEGER = ["id", "nom", "categorie", "famille", "moment", "lieu", "age", "joueurs", "duree", "energie", "but", "materiel", "type"];
+const leger = j => Object.fromEntries(LEGER.filter(k => j[k] !== undefined && j[k] !== "").map(k => [k, j[k]]));
+const ecrire = (nom, contenu) => { fs.writeFileSync(path.join(racine, "data/dist", nom), contenu); console.log(nom.padEnd(22), (Buffer.byteLength(contenu) / 1024).toFixed(0) + " Ko"); };
+const js = o => JSON.stringify(o);
+
+ecrire("fiches.js", `window.JEUX=${js(J)};window.DETAILS_JEUX=${js(W.DETAILS_JEUX || {})};window.FAMILLES_SOCIETE=${js(W.FAMILLES_SOCIETE)};`);
+ecrire("liste-jeux.js", `window.JEUX=${js(J.filter(j => j.categorie !== "societe").map(leger))};window.DETAILS_JEUX=${js(Object.fromEntries(Object.keys(W.DETAILS_JEUX || {}).map(k => [k, {}])))};`);
+ecrire("liste-societe.js", `window.JEUX=${js(J.filter(j => j.categorie === "societe").map(leger))};window.FAMILLES_SOCIETE=${js(W.FAMILLES_SOCIETE)};`);
+console.log(J.length + " fiches");

@@ -582,3 +582,30 @@ img, video, canvas, svg, table, pre { max-width: 100%; }
   .cat-mobile select { width: 100%; font: inherit; font-size: 16px; font-weight: 800; padding: .75rem 2.4rem .75rem .9rem; border-radius: 16px; border: 2px solid var(--ink);
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23222' stroke-width='2.5' fill='none'/%3E%3C/svg%3E") no-repeat right .9rem center; color: var(--ink); -webkit-appearance: none; appearance: none; }
 }
+
+/* Filtres rapides */
+.rapides { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin: .6rem 0 .3rem; }
+.rapides-titre { font-weight: 800; font-size: .9rem; width: 100%; color: var(--ink); }
+.rapide { font: inherit; font-weight: 800; font-size: .88rem; padding: .45rem .8rem; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0 var(--ink); }
+.rapide[aria-pressed="true"] { background: #ffd02b; transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+@media (max-width: 640px) { .rapide { font-size: .8rem; padding: .4rem .65rem; } }
+
+/* Schémas de terrain et médias */
+.schema figure { margin: 0; }
+.schema svg { width: 100%; height: auto; max-width: 560px; display: block; margin: 0 auto; }
+.schema figcaption ul { margin: .6rem 0 0; }
+.medias-grille { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.media { margin: 0; background: #f6f4ef; border-radius: 16px; padding: .5rem; overflow: hidden; }
+.media img, .media video { width: 100%; border-radius: 12px; display: block; max-height: 420px; object-fit: contain; background: #111; }
+.media audio { width: 100%; }
+.media figcaption { font-size: .9rem; font-weight: 700; padding: .35rem .2rem 0; }
+.media-yt, .media-video { grid-column: 1 / -1; }
+.yt { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.liste-medias { display: grid; gap: .5rem; margin-top: .5rem; }
+.media-edit { display: flex; gap: .5rem; align-items: center; background: #f6f4ef; border-radius: 12px; padding: .4rem; }
+.media-edit img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+.media-edit .media-ico { font-size: 2rem; width: 56px; text-align: center; }
+.media-edit input { flex: 1; min-width: 0; }
+.media-edit .btn { padding: .4rem .55rem; }
+@media print { .medias video, .medias audio, .yt { display: none; } .medias-grille { grid-template-columns: repeat(3, 1fr); } .schema svg { max-width: 360px; } }

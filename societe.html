@@ -75,12 +75,9 @@
 
   <footer>AniGame – fait par des animateurs/ices, pour des animateurs/ices. <a href="contribuer.html">Ajoute ton jeu !</a></footer>
 
-  <script>window.JEUX = [];</script>
-  <script src="assets/app.js"></script>
+    <script src="assets/app.js"></script>
   <script src="assets/db.js"></script>
-  <script src="data/societe.js"></script>
-  <script src="data/societe-2.js"></script>
-  <script src="data/jeux-nextanim.js"></script>
-  <script>initBanque({ inclure: j => j.categorie === "societe", groupeDe: j => j.famille, groupes: window.FAMILLES_SOCIETE });</script>
+  <script src="data/dist/liste-societe.js"></script>
+  <script>initBanque({ inclure: j => j.categorie === "societe", groupeDe: j => j.famille, groupes: window.FAMILLES_SOCIETE, rapides: false });</script>
 </body>
 </html>

@@ -27,6 +27,7 @@ const DB = window.DB = (() => {
     materiel: j.materiel || [], but: j.but, deroulement: j.deroulement || [], variantes: j.variantes || [],
     conseils: j.conseils || [], securite: j.securite || "",
     type: j.type || "jeu", famille: j.famille || undefined, sections: j.sections || undefined, paroles: j.paroles || undefined, source: j.source || undefined,
+    medias: j.medias && j.medias.length ? j.medias : undefined, schema: j.schema || undefined,
     edite: !!j.edite, supprime: !!j.supprime || j.publie === false, updated_at: j.updated_at
   });
 

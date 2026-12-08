@@ -1,0 +1,29 @@
+# Regroupe automatiquement les fichiers de data/ en paquets compacts (data/dist/) après chaque modification.
+name: Construire les données
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/*.js"
+      - "outils/construire.js"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node outils/construire.js
+      - name: Enregistrer si quelque chose a changé
+        run: |
+          git config user.name "AniGame (construction)"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/dist
+          git diff --cached --quiet && echo "Déjà à jour" || (git commit -qm "Reconstruit data/dist" && git push -q)
