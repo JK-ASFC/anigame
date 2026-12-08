@@ -1,6 +1,6 @@
 /* Service worker AniGame : rend le site utilisable hors ligne une fois installé.
  * Pense à augmenter VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = "anigame-v2";
+const VERSION = "anigame-v3";
 const FICHIERS = [
   "./",
   "./index.html",
@@ -14,7 +14,6 @@ const FICHIERS = [
   "./assets/icons/icon-512.png",
   "./assets/icons/apple-touch-icon.png",
   "./assets/icons/favicon-32.png",
-  "./assets/icons/mascotte.svg",
   "./data/jeux.js",
   "./en-ligne/",
   "./en-ligne/index.html",

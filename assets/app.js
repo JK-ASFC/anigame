@@ -97,7 +97,7 @@ function initBanque() {
           <span class="tag">👥 ${esc(joueursTxt(j.joueurs))}</span>
           <span class="tag">⏱ ${esc(dureeTxt(j.duree))}</span>
         </div>
-      </a>`).join("") : `<p class="empty"><img src="assets/icons/mascotte.svg" alt="">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`;
+      </a>`).join("") : `<p class="empty">Oups, aucun jeu ne correspond !<br>Essaie d'enlever un filtre.</p>`;
   }
   render();
 }
