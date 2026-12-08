@@ -2,7 +2,7 @@
 
 🌐 **Site : https://jk-asfc.github.io/anigame/**
 
-**La banque de jeux des animateurs de colo.** Des règles prêtes à l'emploi pour les activités et les veillées, classées par catégorie, âge, nombre de joueurs et lieu, plus des jeux et outils jouables directement en ligne.
+**La banque de jeux des animateurs/ices de colo.** Des règles prêtes à l'emploi pour les activités et les veillées, classées par catégorie, âge, nombre de joueurs et lieu, plus des jeux et outils jouables directement en ligne.
 
 Le site s'utilise dans le navigateur et s'installe comme une application sur Android, iPhone, iPad, PC et Mac. Il fonctionne ensuite hors connexion, ce qui est pratique en colo quand le réseau ne passe pas.
 
@@ -10,7 +10,8 @@ Le site s'utilise dans le navigateur et s'installe comme une application sur And
 
 | Partie | Description |
 |---|---|
-| 📚 **Banque de jeux** | 123 fiches de jeux, avec recherche et filtres (catégorie, activité/veillée, intérieur/extérieur, âge, nombre de joueurs). Chaque fiche s'imprime. |
+| 📚 **Banque de jeux** | 166 fiches de jeux, avec recherche et filtres (catégorie, activité/veillée, intérieur/extérieur, âge, nombre de joueurs). Les jeux complexes (loup-garou, murder party, Fort Boyard…) ont des explications détaillées. |
+| 🖨️ **Fiches à imprimer ou à partager** | Chaque fiche s'imprime en A4 ou s'enregistre en PDF, s'envoie sur WhatsApp (texte mis en forme) ou s'exporte en image. Le bouton « Imprimer ces fiches » crée un livret avec tous les jeux filtrés. |
 | 🎮 **Jeux en ligne** | Tableau des scores (2 à 8 équipes), tirage d'équipes, tireur de lettres et de mots avec chrono, et bientôt le **Burger Quiz**. |
 | ➕ **Proposer un jeu** | Formulaire qui génère la fiche à ajouter à la banque. |
 
@@ -42,6 +43,9 @@ anigame/
 ├── contribuer.html         Formulaire « Proposer un jeu »
 ├── data/jeux.js            ⭐ Fiches de jeux de base
 ├── data/jeux-drive.js      Fiches tirées du Drive LudoVALT (règles réécrites)
+├── data/jeux-web.js        Jeux classiques de colo (repérés sur le web)
+├── data/jeux-details.js    Explications détaillées (rôles, scripts, exemples)
+├── imprimer.html           Livret de fiches à imprimer
 ├── en-ligne/               Jeux et outils jouables
 │   ├── scores.html
 │   ├── equipes.html

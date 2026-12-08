@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AniGame – La banque de jeux des animateurs</title>
+  <title>AniGame – La banque de jeux des animateurs/ices</title>
   <meta name="description" content="Règles de jeux d'animation pour colos et centres de loisirs, classées par catégorie, âge et moment (activité ou veillée), et jeux jouables en ligne.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@
     <section class="hero">
       <div>
         <span class="bulle">Salut l'anim' !</span>
-        <h1>La <span class="surligne">banque de jeux</span> des animateurs</h1>
+        <h1>La <span class="surligne">banque de jeux</span> des animateurs/ices</h1>
         <p class="lead">Des règles claires et prêtes à jouer pour tes activités et tes veillées. Choisis ton groupe et trouve le bon jeu en 10 secondes, comme à la récré !</p>
         <div class="stats"><span class="stat" id="nbJeux">🎲 jeux</span><span class="stat">🌙 Spécial veillées</span><span class="stat">📲 Marche hors ligne</span></div>
       </div>
@@ -72,16 +72,19 @@
         </select>
         <button class="chip" id="reset" type="button">✖ Réinitialiser</button>
         <span class="count" id="count"></span>
+        <button class="chip" id="imprimerTout" type="button">🖨️ Imprimer ces fiches</button>
       </div>
     </section>
 
     <section class="grid" id="results" aria-live="polite"></section>
   </main>
 
-  <footer>AniGame – fait par des animateurs, pour des animateurs. <a href="contribuer.html">Ajoute ton jeu !</a></footer>
+  <footer>AniGame – fait par des animateurs/ices, pour des animateurs/ices. <a href="contribuer.html">Ajoute ton jeu !</a></footer>
 
   <script src="data/jeux.js"></script>
   <script src="data/jeux-drive.js"></script>
+  <script src="data/jeux-web.js"></script>
+  <script src="data/jeux-details.js"></script>
   <script src="assets/app.js"></script>
   <script src="assets/db.js"></script>
   <script>initBanque();</script>

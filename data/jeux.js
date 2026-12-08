@@ -25,7 +25,7 @@ window.JEUX = [
     materiel: ["Une pelote de laine"],
     but: "Apprendre les prénoms et une info sur chacun dès le premier jour.",
     deroulement: [
-      "Tout le monde s'assoit en cercle. L'animateur tient la pelote et garde le bout du fil.",
+      "Tout le monde s'assoit en cercle. L'animateur/ice tient la pelote et garde le bout du fil.",
       "Il dit son prénom et une info sur lui (plat préféré, passion…), puis lance la pelote à quelqu'un en gardant le fil.",
       "Celui qui reçoit fait pareil, garde le fil tendu et relance. Une toile se forme.",
       "Quand tout le monde a parlé, on défait la toile à l'envers : chacun renvoie la pelote à celui qui la lui a lancée en redisant son prénom et son info."
@@ -120,7 +120,7 @@ window.JEUX = [
       "Pour libérer un coéquipier, il faut toucher sa main dans la prison adverse sans se faire prendre.",
       "Une équipe qui n'a plus de joueurs libres a perdu. La partie se joue en temps limité."
     ],
-    variantes: ["Ajouter un « chasseur » neutre (l'animateur) qui peut attraper tout le monde."],
+    variantes: ["Ajouter un « chasseur » neutre (l'animateur/ice) qui peut attraper tout le monde."],
     conseils: ["Faire répéter le cycle « qui mange qui » avant de lancer.", "Grand terrain avec limites bien visibles."],
     securite: "Toucher = toucher, pas pousser. Vérifier qu'il n'y a ni trou ni racine."
   },
@@ -160,7 +160,7 @@ window.JEUX = [
     but: "Rapporter le béret dans son camp sans se faire toucher.",
     deroulement: [
       "Deux équipes alignées face à face, chaque joueur a un numéro (les mêmes numéros dans chaque équipe).",
-      "Le béret est posé au centre. L'animateur annonce un numéro.",
+      "Le béret est posé au centre. L'animateur/ice annonce un numéro.",
       "Les deux joueurs qui ont ce numéro courent. Celui qui prend le béret doit revenir dans son camp sans être touché.",
       "Point pour celui qui rapporte le béret, ou pour celui qui touche le porteur."
     ],
@@ -278,7 +278,7 @@ window.JEUX = [
     ],
     variantes: ["Version nocturne à la lampe (veillée).", "Code final composé d'un chiffre gagné par équipe : toutes les équipes doivent coopérer."],
     conseils: ["Tester le parcours en entier avant.", "Avoir des indices de secours si une équipe bloque plus de 10 min."],
-    securite: "Un animateur référent par zone, horaires de retour fixés."
+    securite: "Un animateur/ice référent par zone, horaires de retour fixés."
   },
   {
     id: "douaniers-contrebandiers",
@@ -334,7 +334,7 @@ window.JEUX = [
     joueurs: [15, 50],
     duree: 120,
     energie: "moyen",
-    materiel: ["Cartes rôles", "Épreuves à faire valider par les animateurs", "Un lieu de conseil"],
+    materiel: ["Cartes rôles", "Épreuves à faire valider par les animateurs/ices", "Un lieu de conseil"],
     but: "Version géante du loup-garou mêlant épreuves physiques et bluff.",
     deroulement: [
       "Chaque joueur reçoit un rôle secret (villageois, loup, voyante…).",
@@ -388,7 +388,7 @@ window.JEUX = [
       "Au premier « non », on passe au suivant.",
       "Le dernier à trouver a un petit gage."
     ],
-    variantes: ["Thème imposé : animaux, métiers, animateurs de la colo !"],
+    variantes: ["Thème imposé : animaux, métiers, animateurs/ices de la colo !"],
     conseils: [],
     securite: ""
   },
@@ -562,11 +562,11 @@ window.JEUX = [
     but: "Résoudre un meurtre fictif en jouant chacun un personnage qui a ses propres secrets.",
     deroulement: [
       "Chaque participant reçoit une fiche personnage (identité, secrets, objectifs) quelques heures avant.",
-      "Les animateurs mettent en scène la découverte du « crime ».",
+      "Les animateurs/ices mettent en scène la découverte du « crime ».",
       "Phases d'enquête : interrogatoires, échanges d'indices, révélations à heure fixe.",
-      "À la fin, chacun écrit son accusation. Révélation finale par les animateurs."
+      "À la fin, chacun écrit son accusation. Révélation finale par les animateurs/ices."
     ],
-    variantes: ["Version en équipes d'enquêteurs face aux suspects joués par les animateurs (plus simple)."],
+    variantes: ["Version en équipes d'enquêteurs face aux suspects joués par les animateurs/ices (plus simple)."],
     conseils: ["Préparer un scénario cohérent : un coupable, un mobile, des fausses pistes, et des indices pour chaque personnage."],
     securite: "Thème « meurtre » fictif et sans détail gore, adapté à l'âge."
   },
@@ -588,7 +588,7 @@ window.JEUX = [
       "Le cercle se resserre jusqu'au dernier joueur restant.",
       "Annonce des éliminations au repas du soir."
     ],
-    variantes: ["Inclure les animateurs."],
+    variantes: ["Inclure les animateurs/ices."],
     conseils: ["Interdire le jeu pendant les temps calmes et la nuit."],
     securite: "Missions inoffensives uniquement : pas de contact, de nourriture, ni d'objet personnel sans accord."
   },
@@ -608,11 +608,11 @@ window.JEUX = [
     but: "Trouver le titre et l'artiste le plus vite possible.",
     deroulement: [
       "Équipes de 4 à 6 avec un buzzer (ou un objet à frapper, ou un cri d'équipe).",
-      "L'animateur lance un extrait. La première équipe qui buzze répond.",
+      "L'animateur/ice lance un extrait. La première équipe qui buzze répond.",
       "1 point pour le titre, 1 pour l'artiste. Mauvaise réponse : l'équipe passe son tour sur cet extrait.",
       "Varier les manches : génériques de dessins animés, années 2000, hits du moment, musiques de pub."
     ],
-    variantes: ["Manche « intro instrumentale » ou « chanté a cappella par un animateur »."],
+    variantes: ["Manche « intro instrumentale » ou « chanté a cappella par un animateur/ice »."],
     conseils: ["Préparer la playlist hors ligne : le réseau est souvent mauvais en colo."],
     securite: ""
   },
@@ -629,7 +629,7 @@ window.JEUX = [
     materiel: [],
     but: "Chanter un extrait de chanson qui contient le mot annoncé.",
     deroulement: [
-      "L'animateur donne un mot (« amour », « soleil », « nuit »).",
+      "L'animateur/ice donne un mot (« amour », « soleil », « nuit »).",
       "Les équipes, à tour de rôle, doivent chanter au moins une phrase contenant ce mot.",
       "Une équipe qui sèche plus de 10 secondes ou qui répète une chanson déjà chantée perd la manche."
     ],
@@ -695,7 +695,7 @@ window.JEUX = [
     but: "Faire traverser tout le groupe d'une rive à l'autre en marchant uniquement sur les « pierres ».",
     deroulement: [
       "La rivière fait 8 à 10 m. Le groupe a moins de pierres que de joueurs.",
-      "Une pierre sans pied dessus est mangée par le crocodile (l'animateur la retire).",
+      "Une pierre sans pied dessus est mangée par le crocodile (l'animateur/ice la retire).",
       "Si quelqu'un touche l'eau, tout le groupe recommence.",
       "Victoire quand tout le monde est sur l'autre rive."
     ],
@@ -722,7 +722,7 @@ window.JEUX = [
     ],
     variantes: ["Ajouter une note pour le design et le nom de l'engin."],
     conseils: [],
-    securite: "Lâcher depuis un endroit sécurisé, par un animateur."
+    securite: "Lâcher depuis un endroit sécurisé, par un animateur/ice."
   },
 
   // ───────────── JEUX TÉLÉ (VEILLÉES) ─────────────
@@ -746,7 +746,7 @@ window.JEUX = [
       "Burger de la mort : un joueur écoute 10 questions à la suite sans répondre, puis doit donner les 10 réponses dans l'ordre. Une erreur et tout est perdu."
     ],
     variantes: ["Ajouter un « Ketchup bonus » pour l'équipe qui se fait le plus remarquer."],
-    conseils: ["L'animateur présentateur est essentiel : il doit faire le show."],
+    conseils: ["L'animateur/ice présentateur est essentiel : il doit faire le show."],
     securite: ""
   },
   {
@@ -762,7 +762,7 @@ window.JEUX = [
     materiel: ["Une salle par épreuve", "Clés (cartons)", "Indices pour le mot code", "Un trésor (boyards en chocolat)"],
     but: "Gagner des clés lors d'épreuves, récolter des indices, puis trouver le mot code pour libérer le trésor.",
     deroulement: [
-      "Chaque animateur tient une salle-épreuve (adresse, réflexion, dégoût, énigme du Père Fouras).",
+      "Chaque animateur/ice tient une salle-épreuve (adresse, réflexion, dégoût, énigme du Père Fouras).",
       "Les équipes passent dans les salles : épreuve réussie = une clé. Temps limité par salle.",
       "Phase des indices : avec leurs clés, les équipes jouent pour gagner des indices.",
       "Salle du trésor : l'équipe trouve le mot code à partir des indices."

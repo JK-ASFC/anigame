@@ -21,7 +21,7 @@ Copie ce bloc dans `data/jeux.js`, dans la section de la bonne catégorie.
       "Étape 3."
     ],
     variantes: ["Une variante."],
-    conseils: ["Un conseil d'animateur."],
+    conseils: ["Un conseil d'animateur/ice."],
     securite: "Points de vigilance (ou \"\" si rien).",
     source: "D'où vient l'idée (facultatif)"
   },
