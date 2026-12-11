@@ -10,14 +10,43 @@ const DB = window.DB = (() => {
   const KEY = "sb_publishable_Bis0LUhCOSne_MPWlo7V3A_uXcsAJax";
   const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 
+  let dbOk = true;
+
+  function alerte(msg) {
+    if (document.getElementById("db-alert")) return;
+    const div = document.createElement("div");
+    div.id = "db-alert";
+    div.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:4px;z-index:9999;font-size:14px;opacity:0.9;";
+    div.textContent = msg;
+    document.body.appendChild(div);
+    setTimeout(() => { if (div.parentNode) div.remove(); }, 5000);
+  }
+
   async function req(path, opts = {}) {
-    const r = await fetch(URL + "/rest/v1/" + path, { ...opts, headers: { ...H, ...(opts.headers || {}) } });
-    if (!r.ok) {
-      let msg = "Erreur " + r.status;
-      try { const j = await r.json(); msg = j.message || msg; } catch (e) { }
-      throw new Error(msg);
+    try {
+      const r = await fetch(URL + "/rest/v1/" + path, { ...opts, headers: { ...H, ...(opts.headers || {}) } });
+      if (!r.ok) {
+        let msg = "Erreur " + r.status;
+        try { const j = await r.json(); msg = j.message || msg; } catch (e) { }
+        throw new Error(msg);
+      }
+      return r.status === 204 ? null : r.json();
+    } catch (e) {
+      if (dbOk) {
+        dbOk = false;
+        alerte("Mode hors-ligne activé : la base de données est inaccessible.");
+      }
+      throw e;
     }
-    return r.status === 204 ? null : r.json();
+  }
+
+  /* Fallback LocalStorage */
+  function stockerLocalement(key, data) {
+    try { localStorage.setItem("anigame:db:" + key, JSON.stringify(data)); } catch (e) { console.warn("LocalStorage plein ou bloqué", e); }
+  }
+
+  function chargerLocalement(key) {
+    try { const s = localStorage.getItem("anigame:db:" + key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   }
 
   /* Format base → format du site */
@@ -56,22 +85,58 @@ const DB = window.DB = (() => {
   return {
     /* Banque de jeux */
     async jeux() {
-      const rows = await req("jeux?select=*&order=nom.asc");
-      return rows.map(versSite);
+      if (!dbOk) {
+        const cached = chargerLocalement("jeux");
+        if (cached) return cached;
+        alerte("Chargement des jeux en cours...");
+      }
+      try {
+        const rows = await req("jeux?select=*&order=nom.asc");
+        stockerLocalement("jeux", rows);
+        return rows.map(versSite);
+      } catch (e) {
+        if (!dbOk) return [];
+        throw e;
+      }
     },
     async jeu(id) {
-      const rows = await req("jeux?select=*&id=eq." + encodeURIComponent(id));
-      return rows[0] ? versSite(rows[0]) : null;
+      if (!dbOk) {
+        const cached = chargerLocalement("jeu:" + id);
+        if (cached) return versSite(cached);
+      }
+      try {
+        const rows = await req("jeux?select=*&id=eq." + encodeURIComponent(id));
+        if (rows[0]) {
+          stockerLocalement("jeu:" + id, rows[0]);
+          return versSite(rows[0]);
+        }
+        return null;
+      } catch (e) {
+        if (!dbOk) return null;
+        throw e;
+      }
     },
     /* Propositions */
     async proposer(jeu, auteur) {
+      if (!dbOk) {
+        alerte("Impossible d'envoyer la proposition : hors-ligne.");
+        return;
+      }
       await req("propositions", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ jeu, auteur: auteur || null }) });
     },
     /* Salles partagées */
     nouveauCode,
     client: realtime,
-    async lireSalle(code) { return req("rpc/lire_salle", { method: "POST", body: JSON.stringify({ p_code: code }) }); },
-    async sauverSalle(code, type, data) { return req("rpc/sauver_salle", { method: "POST", body: JSON.stringify({ p_code: code, p_type: type, p_data: data }) }); },
+    async lireSalle(code) {
+      if (!dbOk) return null;
+      return req("rpc/lire_salle", { method: "POST", body: JSON.stringify({ p_code: code }) });
+    },
+    async sauverSalle(code, type, data) {
+      const key = "salle:" + code + ":" + type;
+      stockerLocalement(key, data);
+      if (!dbOk) return;
+      try { await req("rpc/sauver_salle", { method: "POST", body: JSON.stringify({ p_code: code, p_type: type, p_data: data }) }); } catch (e) { /* ignoré si hors ligne */ }
+    },
     /* Écoute les changements d'une salle ; renvoie une fonction pour envoyer les siens */
     async ecouter(code, quandChange, quandStatut) {
       try {
