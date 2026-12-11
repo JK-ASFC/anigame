@@ -542,7 +542,8 @@ async function initFiche() {
       zone.appendChild(s);
     }
   });
-  document.getElementById("btnWA").href = "https://wa.me/?text=" + encodeURIComponent(texteWhatsApp(j));
+  const textePartage = texteWhatsApp(j);
+  document.getElementById("btnWA").href = "https://wa.me/?text=" + encodeURIComponent(textePartage);
   const bi = document.getElementById("btnImage");
   bi.onclick = async () => {
     bi.disabled = true; const t = bi.textContent; bi.textContent = "Création de l'image…";
