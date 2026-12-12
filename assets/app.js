@@ -46,8 +46,9 @@ const ORDRE_CATEGORIES = ["pjpc", "contes", "brise-glace", "sportif", "cooperati
 
 function carteHTML(j, groupe) {
   const g = groupe || { emoji: CATEGORIES[j.categorie]?.emoji || "🎲", nom: CATEGORIES[j.categorie]?.nom || j.categorie };
+  const altText = j.nom ? `Carte pour ${j.nom}` : "Carte de jeu";
   return `
-      <a class="card" data-cat="${esc(j.categorie)}" href="jeu.html?id=${encodeURIComponent(j.id)}">
+      <a class="card" data-cat="${esc(j.categorie)}" href="jeu.html?id=${encodeURIComponent(j.id)}" aria-label="${altText}">
         <div class="card-top">
           <span class="bubble" aria-hidden="true">${g.emoji}</span>
           <span class="cat">${esc(g.nom)}</span>
