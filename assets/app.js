@@ -46,8 +46,9 @@ const ORDRE_CATEGORIES = ["pjpc", "contes", "brise-glace", "sportif", "cooperati
 
 function carteHTML(j, groupe) {
   const g = groupe || { emoji: CATEGORIES[j.categorie]?.emoji || "🎲", nom: CATEGORIES[j.categorie]?.nom || j.categorie };
+  const altText = j.nom ? `Carte pour ${j.nom}` : "Carte de jeu";
   return `
-      <a class="card" data-cat="${esc(j.categorie)}" href="jeu.html?id=${encodeURIComponent(j.id)}">
+      <a class="card" data-cat="${esc(j.categorie)}" href="jeu.html?id=${encodeURIComponent(j.id)}" aria-label="${altText}">
         <div class="card-top">
           <span class="bubble" aria-hidden="true">${g.emoji}</span>
           <span class="cat">${esc(g.nom)}</span>
@@ -258,7 +259,7 @@ function mediasHTML(j) {
   const titre = m => m.titre ? `<figcaption>${esc(m.titre)}</figcaption>` : "";
   const un = m => {
     if (m.type === "youtube") { const id = idYoutube(m.url); return id ? `<figure class="media media-yt"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(m.titre || "Vidéo YouTube")}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>${titre(m)}</figure>` : ""; }
-    if (m.type === "image") return `<figure class="media media-img"><a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="${esc(m.titre || j.nom)}" loading="lazy"></a>${titre(m)}</figure>`;
+    if (m.type === "image") return `<figure class="media media-img"><a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="${esc(m.titre || "Image du jeu : " + j.nom)}" loading="lazy"></a>${titre(m)}</figure>`;
     if (m.type === "audio") return `<figure class="media media-audio">${titre(m) || `<figcaption>🎧 Audio</figcaption>`}<audio controls preload="none" src="${esc(m.url)}"></audio></figure>`;
     if (m.type === "video") return `<figure class="media media-video"><video controls preload="metadata" playsinline src="${esc(m.url)}"></video>${titre(m)}</figure>`;
     return "";
