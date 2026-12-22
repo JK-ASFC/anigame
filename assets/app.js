@@ -532,7 +532,18 @@ async function initFiche() {
       <button class="btn" id="btnImprimer" type="button">🖨️ Imprimer / PDF</button>
       <a class="btn whatsapp" id="btnWA" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a>
       <button class="btn secondary" id="btnImage" type="button">🖼️ Image de la fiche</button>
+      <button class="btn secondary" id="btnColo" type="button">🏕️ Dans mon planning</button>
     </div>`;
+  document.getElementById("btnColo").onclick = e => {
+    // ajoute le jeu à la liste d'activités du planning de « Ma colo » (gardé sur l'appareil)
+    try {
+      const cle = "anigame:colo:plan", plan = JSON.parse(localStorage.getItem(cle) || "null") || { days: 7, start: "", lib: [], cells: {} };
+      const cat = { sportif: "sport", "grand-jeu": "grand", calme: "calme", expression: "expression", nature: "nature", creatif: "manuel", contes: "veillee", musique: "expression" }[j.categorie] || (j.moment === "veillee" ? "veillee" : "jeu");
+      if (!plan.lib.some(a => a.n === j.nom.slice(0, 40))) plan.lib.push({ id: Date.now().toString(36), n: j.nom.slice(0, 40), c: cat });
+      localStorage.setItem(cle, JSON.stringify(plan));
+      const l = document.createElement("a"); l.className = "btn"; l.href = "colo/#planning"; l.textContent = "✅ Ajouté : ouvrir le planning"; e.target.replaceWith(l);
+    } catch (x) { e.target.textContent = "Stockage bloqué sur cet appareil"; }
+  };
   document.getElementById("btnImprimer").onclick = () => window.print();
   if (window.Auth) Auth.init().then(p => {
     if (!p || !Auth.estEditeur()) return;

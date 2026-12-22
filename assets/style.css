@@ -687,3 +687,8 @@ dialog.themes[open] { display: flex; flex-direction: column; }
 .faq dt { font-weight: 800; }
 .faq dd { margin: .1rem 0 0; }
 @media print { .faq div { break-inside: avoid; } }
+
+/* Six onglets : la barre reste lisible sur téléphone et tient sur une ligne sur ordinateur */
+@media (min-width: 761px) { .site-nav a { padding: .5rem .7rem; font-size: .94rem; } .site-nav { gap: .2rem; } }
+@media (max-width: 760px) { .site-nav a { font-size: .66rem; letter-spacing: -.02em; padding-inline: 0; } }
+@media (max-width: 360px) { .site-nav a { font-size: .58rem; } }

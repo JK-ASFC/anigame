@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ma colo : les outils de terrain – AniGame</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&family=Nunito:wght@400;700;800;900&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="colo.css">
+  <script src="../assets/themes.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#2c3642">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AniGame">
+  <script src="../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../index.html">Ani<span>Game</span></a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="../index.html"><span class="ico" aria-hidden="true">📚</span> <span class="long">Banque de jeux</span><span class="court">Jeux</span></a>
+        <a href="../societe.html"><span class="ico" aria-hidden="true">🎲</span> <span class="long">Jeux de société</span><span class="court">Société</span></a>
+        <a href="../en-ligne/"><span class="ico" aria-hidden="true">🎮</span> <span class="long">Jeux en ligne</span><span class="court">En ligne</span></a>
+        <a href="../colo/" aria-current="page"><span class="ico" aria-hidden="true">🏕️</span> <span class="long">Ma colo</span><span class="court">Ma colo</span></a>
+        <a href="../contribuer.html"><span class="ico" aria-hidden="true">➕</span> <span class="long">Proposer un jeu</span><span class="court">Proposer</span></a>
+        <a href="../compte.html"><span class="ico" aria-hidden="true">👤</span> <span class="long">Compte</span><span class="court">Compte</span></a>
+      </nav>
+    </div>
+  </header>
+  <div id="colo">
+    <div class="layout">
+      <nav class="side" id="side" aria-label="Outils de la colo"></nav>
+      <div class="side-backdrop" id="sideBackdrop"></div>
+      <main class="main" id="main">
+        <div class="cbar">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Ouvrir le menu des outils" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div class="top-sejour" id="topSejour"></div>
+          <button class="icon-btn" id="openPalette" aria-label="Chercher un outil">🔍</button>
+          <a class="icon-btn sos" href="#urgence">🚨 Urgence</a>
+        </div>
+        <section class="view view-home" id="viewHome">
+          <div class="home-head">
+            <h1 id="homeTitle">Ma colo</h1>
+            <p id="homeSub"></p>
+            <div class="roles" id="roles" role="group" aria-label="Je suis">
+              <button type="button" data-role="">Tout</button>
+              <button type="button" data-role="a">Animateur/ice</button>
+              <button type="button" data-role="d">Directeur/ice</button>
+            </div>
+          </div>
+          <div class="dash">
+          <details class="dash-card reglages" id="reglages"><summary>⚙️ Régler mon séjour : nom, lieu, dates</summary><div class="setup-grid">
+              <label>Nom du séjour<input type="text" id="sjName" placeholder="Ex. Séjour Océan" maxlength="50"></label>
+              <label>Lieu<input type="text" id="sjPlace" placeholder="Ex. Lacanau" maxlength="50"></label>
+              <label>Premier jour<input type="date" id="sjStart"></label>
+              <label>Dernier jour<input type="date" id="sjEnd"></label>
+              <label>Thème<select id="sjTheme"></select></label>
+              <label>Organisateur<input type="text" id="sjOrga" placeholder="Ex. Association Les Vagues" maxlength="60"></label>
+            </div></details>
+          <div class="dash-tools" id="dashTools"></div>
+          <div class="dash-stats" id="dashStats"></div>
+          <div class="dash-row">
+            <div class="dash-card" id="dashToday"></div>
+            <div class="dash-card" id="dashAlerts"></div>
+          </div>
+          
+        </div>
+        </section>
+        <section class="view view-tool" id="viewTool" hidden>
+          <header class="tool-head" id="toolHead"></header>
+          <div class="tool-panels">
+          <!-- MON GROUPE -->
+          <div class="tool-panel" data-panel="groupe">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Ajouter un enfant</h3>
+                <div class="kid-add">
+                  <label>Prénom<input type="text" id="kidName" placeholder="Ex. Lina" autocomplete="off" maxlength="40"></label>
+                  <label>Sexe<select id="kidSex"><option value="F">Fille</option><option value="G">Garçon</option></select></label>
+                  <label>Âge<input type="number" id="kidAge" min="3" max="17" value="9"></label>
+                  <label>Né(e) le<input type="date" id="kidBirth"></label>
+                  <button class="kbtn kbtn-primary" id="kidAddBtn"><span>Ajouter</span></button>
+                </div>
+                <p class="tiny">La date de naissance est facultative : elle calcule l'âge exact et repère les anniversaires pendant le séjour.</p>
+                <details class="kid-paste">
+                  <summary>Coller une liste entière</summary>
+                  <p class="tiny">Une ligne par enfant : prénom, sexe (F ou G), âge ou date de naissance. Exemples : « Lina, F, 9 » ou « Noah ; G ; 14/03/2016 ». Tu peux coller directement depuis un tableur.</p>
+                  <textarea id="kidPaste" rows="5" placeholder="Lina, F, 9&#10;Noah; G; 14/03/2016"></textarea>
+                  <button class="kbtn kbtn-ghost" id="kidPasteBtn"><span>Importer la liste</span></button>
+                </details>
+                <div class="kid-actions">
+                  <button class="link-btn" id="kidDemo">Charger un groupe d'exemple</button>
+                  <button class="link-btn" id="kidCsv">Exporter (.csv)</button>
+                  <button class="link-btn" id="kidClear">Tout effacer</button>
+                </div>
+              </div>
+              <div class="tool-out">
+                <div class="kid-stats" id="kidStats"></div>
+                <div class="kid-bdays" id="kidBdays"></div>
+                <input type="search" class="kid-search" id="kidSearch" placeholder="Rechercher un enfant" aria-label="Rechercher un enfant">
+                <ul class="kid-list" id="kidList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- MON ÉQUIPE -->
+          <div class="tool-panel" data-panel="equipe">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3 id="tmFormTitle">Ajouter un membre</h3>
+                <div class="fa-row two">
+                  <label>Prénom et nom<input type="text" id="tmName" maxlength="50" autocomplete="off" placeholder="Ex. Camille Martin"></label>
+                  <label>Rôle<select id="tmRole"></select></label>
+                </div>
+                <div class="fa-row two">
+                  <label>Téléphone<input type="tel" id="tmTel" maxlength="20" placeholder="06 …"></label>
+                  <label>E-mail<input type="email" id="tmMail" maxlength="80"></label>
+                </div>
+                <span class="al-lab">Qualifications</span>
+                <div class="al-chips" id="tmQ"></div>
+                <div class="fa-row two">
+                  <label>Personne à prévenir<input type="text" id="tmUrg" maxlength="50" placeholder="Nom et lien"></label>
+                  <label>Son téléphone<input type="tel" id="tmUrgTel" maxlength="20"></label>
+                </div>
+                <label>Notes (allergies, infos utiles)<textarea id="tmNote" rows="2" maxlength="300"></textarea></label>
+                <div class="fa-actions">
+                  <button class="kbtn kbtn-primary" id="tmSave"><span>Ajouter à l'équipe</span></button>
+                  <button class="link-btn" id="tmCancel" hidden>Annuler la modification</button>
+                  <button class="link-btn" id="tmDemo">Équipe d'exemple</button>
+                </div>
+              </div>
+              <div class="tool-out">
+                <div class="tm-stats" id="tmStats"></div>
+                <ul class="sej-checks" id="tmChecks"></ul>
+                <div class="tm-filter"><input type="search" id="tmSearch" placeholder="Rechercher dans l'équipe" aria-label="Rechercher dans l'équipe"></div>
+                <div class="tm-cards" id="tmCards"></div>
+                <div class="fa-actions">
+                  <button class="kbtn kbtn-ghost" id="tmVcf"><span>Exporter vers le téléphone (.vcf)</span></button>
+                  <button class="kbtn kbtn-ghost" id="tmPrint"><span>Imprimer l'annuaire</span></button>
+                  <button class="link-btn" id="tmCsv">Exporter (.csv)</button>
+                </div>
+              </div>
+            </div>
+            <div class="num-box">
+              <h3>Numéros utiles du séjour</h3>
+              <p class="tiny">Complète les numéros locaux : ils figurent dans l'annuaire imprimé, les fiches de groupe et les fiches de sortie, et dans l'export vers le téléphone.</p>
+              <div class="num-urg" id="numUrg"></div>
+              <div class="num-list" id="numList"></div>
+              <div class="so-team"><input type="text" id="numLab" placeholder="Autre contact (ex. base nautique)" maxlength="50"><input type="tel" id="numTel" placeholder="Numéro" maxlength="20"><button class="kbtn kbtn-ghost" id="numAdd"><span>Ajouter</span></button></div>
+            </div>
+          </div>
+
+          <!-- APPEL -->
+          <div class="tool-panel" data-panel="appel">
+            <div class="appel-head">
+              <label class="appel-filter">Qui appeler ?<select id="appelWho"></select></label>
+              <div class="appel-count" id="appelBox"><b id="appelCount">0 / 0</b><span id="appelState">présents</span></div>
+            </div>
+            <div class="appel-bar"><i id="appelFill"></i></div>
+            <div class="appel-grid" id="appelGrid"></div>
+            <div class="appel-actions">
+              <button class="kbtn kbtn-primary" id="appelValid"><span>Valider l'appel</span></button>
+              <button class="kbtn kbtn-ghost" id="appelReset"><span>Recommencer</span></button>
+            </div>
+            <div class="appel-log" id="appelLog"></div>
+          </div>
+
+          <!-- TABLEAU DE SERVICE -->
+          <div class="tool-panel" data-panel="service">
+            <div class="retro-head">
+              <p class="svc-intro">Clique sur une case pour passer de « travail » à « repos », puis à « garde de nuit ». Les lignes viennent de « Mon équipe » ; la colonne de droite compte les repos.</p>
+              <div class="svc-ctrl">
+                <label>Durée (jours)<input type="number" id="svcDays" min="3" max="28" value="14"></label>
+                <label class="switch"><input type="checkbox" id="svcDir"><span></span>Compter la direction</label>
+              </div>
+            </div>
+            <div class="svc-legend"><span><i class="svc-c"></i>Travail</span><span><i class="svc-c off">R</i>Repos</span><span><i class="svc-c night">N</i>Garde de nuit</span></div>
+            <div class="svc-wrap"><table class="svc" id="svcTable"></table></div>
+            <div class="svc-actions">
+              <button class="kbtn kbtn-primary" id="svcAuto"><span>Proposer les repos</span></button>
+              <button class="kbtn kbtn-ghost" id="svcPrint"><span>Imprimer</span></button>
+              <button class="link-btn" id="svcClear">Effacer repos et gardes</button>
+            </div>
+            <ul class="sej-checks" id="svcChecks"></ul>
+            <p class="tiny">Une case « R » correspond à au moins 24 heures de repos consécutives. Rappel pour le contrat d'engagement éducatif : 24 h de repos consécutives par période de 7 jours, et 11 h de repos par jour. Quand l'équipe doit rester en permanence sur le lieu du séjour, le repos quotidien peut être supprimé ou réduit, avec un repos compensateur équivalent (CASF, art. L432-5 et suivants). Vérifie les textes en vigueur.</p>
+          </div>
+
+          <!-- SERVICES DES ENFANTS -->
+          <div class="tool-panel" data-panel="services">
+            <div class="tool-grid sv-grid">
+              <div class="tool-form">
+                <h3>Les tâches à tourner</h3>
+                <div class="al-chips" id="svTasks"></div>
+                <div class="so-team"><input type="text" id="svTaskNew" placeholder="Autre tâche" maxlength="40"><button class="kbtn kbtn-ghost" id="svTaskAdd"><span>Ajouter</span></button></div>
+                <label>Qui fait les services ?<select id="svWho"></select></label>
+                <div class="range-field" id="svTablesBox"><div class="rf-top"><span>Nombre de tables</span><output id="svTablesOut">6</output></div><input type="range" id="svTables" min="2" max="16" value="6"></div>
+                <label>Nombre de jours<input type="number" id="svDays" min="1" max="28" value="7"></label>
+                <p class="tiny">Chaque jour, les groupes tournent d'une tâche : tout le monde fait tout, à tour de rôle.</p>
+              </div>
+              <div class="tool-out">
+                <div class="pl-wrap"><table class="sv-table" id="svTable"></table></div>
+                <div class="fa-actions">
+                  <button class="kbtn kbtn-ghost" id="svPrint"><span>Imprimer le tableau</span></button>
+                  <button class="link-btn" id="svShuffle">Changer l'ordre de départ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GROUPES D'ACTIVITÉ -->
+          <div class="tool-panel" data-panel="groupes">
+            <div class="grp-bar">
+              <div class="grp-tabs" id="grpTabs"></div>
+              <button class="kbtn kbtn-primary kbtn-sm" id="grpNewBtn"><span>+ Nouvelle répartition</span></button>
+            </div>
+            <div class="grp-new" id="grpNew" hidden>
+              <h3>Quel type de répartition ?</h3>
+              <div class="grp-themes" id="grpThemes"></div>
+              <div class="grp-new-foot"><button class="link-btn" id="grpNewCancel">Annuler</button></div>
+            </div>
+            <div class="grp-main" id="grpMain"></div>
+          </div>
+
+          <!-- INFIRMERIE -->
+          <div class="tool-panel" data-panel="infirmerie">
+            <div class="seg inf-tabs" id="infTabs"><button data-inf="trait" class="on">Traitements du jour</button><button data-inf="reg">Registre des soins</button></div>
+            <div class="inf-pane" data-inf="trait">
+              <div class="tool-grid">
+                <div class="tool-form">
+                  <h3>Ajouter un traitement</h3>
+                  <label>Enfant<select id="trKid"></select></label>
+                  <div class="fa-row two">
+                    <label>Médicament<input type="text" id="trMed" maxlength="60"></label>
+                    <label>Dose<input type="text" id="trDose" maxlength="40" placeholder="Ex. 1 comprimé"></label>
+                  </div>
+                  <span class="al-lab">Moments de la journée</span>
+                  <div class="al-chips" id="trWhen"></div>
+                  <div class="fa-row two">
+                    <label>Du<input type="date" id="trFrom"></label>
+                    <label>Au<input type="date" id="trTo"></label>
+                  </div>
+                  <label>Consignes<input type="text" id="trNote" maxlength="100" placeholder="Ex. pendant le repas"></label>
+                  <label class="switch"><input type="checkbox" id="trOrd"><span></span>Ordonnance reçue et rangée</label>
+                  <button class="kbtn kbtn-primary" id="trAdd"><span>Ajouter le traitement</span></button>
+                  <p class="tiny">Un médicament ne se donne que sur ordonnance, avec l'accord écrit des responsables légaux, en respectant exactement la prescription. Note chaque prise.</p>
+                </div>
+                <div class="tool-out">
+                  <div class="inf-day"><button class="icon-btn" id="trPrev" aria-label="Jour précédent">‹</button><input type="date" id="trDay" aria-label="Jour"><button class="icon-btn" id="trNext" aria-label="Jour suivant">›</button></div>
+                  <div class="tr-today" id="trToday"></div>
+                  <h4 class="inf-h">Traitements en cours</h4>
+                  <div class="tr-list" id="trList"></div>
+                </div>
+              </div>
+            </div>
+            <div class="inf-pane" data-inf="reg" hidden>
+              <div class="tool-grid">
+                <div class="tool-form">
+                  <h3>Noter un soin</h3>
+                  <label>Enfant<select id="sgKid"></select></label>
+                  <div class="fa-row two">
+                    <label>Date<input type="date" id="sgDate"></label>
+                    <label>Heure<input type="time" id="sgTime"></label>
+                  </div>
+                  <label>Motif<input type="text" id="sgWhy" maxlength="80" placeholder="Ex. égratignure au genou"></label>
+                  <div class="al-chips small" id="sgMotifs"></div>
+                  <label>Soin apporté<input type="text" id="sgCare" maxlength="120" placeholder="Ex. nettoyage, pansement"></label>
+                  <div class="fa-row two">
+                    <label>Par<input type="text" id="sgBy" maxlength="40"></label>
+                    <label>Suite<select id="sgNext"></select></label>
+                  </div>
+                  <button class="kbtn kbtn-primary" id="sgAdd"><span>Noter au registre</span></button>
+                </div>
+                <div class="tool-out">
+                  <input type="search" class="kid-search" id="sgSearch" placeholder="Rechercher dans le registre" aria-label="Rechercher dans le registre">
+                  <div class="sg-list" id="sgList"></div>
+                  <div class="fa-actions">
+                    <button class="kbtn kbtn-ghost" id="sgPrint"><span>Imprimer le registre</span></button>
+                    <button class="link-btn" id="sgCsv">Exporter (.csv)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAHIER DE BORD -->
+          <div class="tool-panel" data-panel="cahier">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Nouvelle note</h3>
+                <div class="al-chips" id="lgCat"></div>
+                <textarea id="lgTxt" rows="5" maxlength="2000" placeholder="Que s'est-il passé ? Les faits, l'heure, les personnes concernées, ce qui a été fait."></textarea>
+                <label class="switch"><input type="checkbox" id="lgImp"><span></span>Important</label>
+                <button class="kbtn kbtn-primary" id="lgAdd"><span>Ajouter au cahier</span></button>
+                <p class="tiny">Écris des faits, sans jugement : ce cahier peut être utile à l'organisateur, voire à des tiers, en cas d'incident.</p>
+              </div>
+              <div class="tool-out">
+                <input type="search" class="kid-search" id="lgSearch" placeholder="Rechercher dans le cahier" aria-label="Rechercher dans le cahier">
+                <div class="al-chips small" id="lgFilter"></div>
+                <div class="log-list" id="lgList"></div>
+                <div class="fa-actions">
+                  <button class="kbtn kbtn-ghost" id="lgTxtExp"><span>Télécharger (.txt)</span></button>
+                  <button class="link-btn" id="lgPrint">Imprimer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAISSE -->
+          <div class="tool-panel" data-panel="caisse">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Nouvelle opération</h3>
+                <div class="seg" id="csType"><button data-t="out" class="on">Dépense</button><button data-t="in">Recette</button></div>
+                <div class="fa-row two">
+                  <label>Montant (€)<input type="number" id="csAmt" min="0" step="0.01"></label>
+                  <label>Date<input type="date" id="csDate"></label>
+                </div>
+                <label>Libellé<input type="text" id="csLab" maxlength="60" placeholder="Ex. courses du goûter"></label>
+                <div class="fa-row two">
+                  <label>Poste<select id="csCat"></select></label>
+                  <label>Paiement<select id="csMode"><option>Espèces</option><option>Carte</option><option>Chèque</option><option>Virement</option></select></label>
+                </div>
+                <label class="switch"><input type="checkbox" id="csJust" checked><span></span>Justificatif conservé</label>
+                <button class="kbtn kbtn-primary" id="csAdd"><span>Enregistrer</span></button>
+                <details class="kid-paste">
+                  <summary>Budget prévu et fonds de caisse</summary>
+                  <label>Fonds de caisse en espèces (€)<input type="number" id="csFund" min="0" step="1"></label>
+                  <div class="cs-budget" id="csBudget"></div>
+                </details>
+              </div>
+              <div class="tool-out">
+                <div class="cs-kpis" id="csKpis"></div>
+                <div class="cs-bars" id="csBars"></div>
+                <ul class="sej-checks" id="csChecks"></ul>
+                <div class="cs-list" id="csList"></div>
+                <div class="fa-actions"><button class="kbtn kbtn-ghost" id="csCsv"><span>Exporter (.csv)</span></button><button class="link-btn" id="csReset">Tout effacer</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MESSAGE AUX FAMILLES -->
+          <div class="tool-panel" data-panel="familles">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Les nouvelles du jour</h3>
+                <div class="fa-row two">
+                  <label>Jour<input type="date" id="mfDate"></label>
+                  <label>Format<select id="mfFormat"><option value="blog">Article de blog</option><option value="sms">SMS court</option></select></label>
+                </div>
+                <span class="al-lab">Météo</span>
+                <div class="al-chips" id="mfMeteo"></div>
+                <span class="al-lab">Ambiance</span>
+                <div class="al-chips" id="mfMood"></div>
+                <label>Au programme aujourd'hui<textarea id="mfActs" rows="3" maxlength="400"></textarea></label>
+                <button class="link-btn" id="mfFromPlan">Reprendre le planning de ce jour</button>
+                <label>Un moment fort<textarea id="mfHigh" rows="2" maxlength="400" placeholder="Ex. la grande finale du jeu de piste au coucher du soleil"></textarea></label>
+                <label>Demain<input type="text" id="mfNext" maxlength="200"></label>
+                <label>Signature<input type="text" id="mfSign" maxlength="60" placeholder="L'équipe d'animation"></label>
+              </div>
+              <div class="tool-out mf-out">
+                <div class="mf-phone"><div class="mf-screen"><div class="mf-bubble" id="mfOut"></div></div></div>
+                <ul class="sej-checks" id="mfChecks"></ul>
+                <div class="fa-actions"><button class="kbtn kbtn-primary" id="mfCopy"><span>Copier le message</span></button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RÉUNION D'ÉQUIPE -->
+          <div class="tool-panel" data-panel="reunion">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Préparer la réunion</h3>
+                <div class="fa-row two">
+                  <label>Date<input type="date" id="rmDate"></label>
+                  <label>Heure<input type="time" id="rmTime" value="21:30"></label>
+                </div>
+                <span class="al-lab">Présents</span>
+                <div class="al-chips" id="rmWho"></div>
+                <span class="al-lab">Ordre du jour</span>
+                <div class="al-chips small" id="rmOdjChips"></div>
+                <textarea id="rmOdj" rows="4" maxlength="1000" placeholder="Un point par ligne"></textarea>
+                <label>Notes et décisions<textarea id="rmNotes" rows="4" maxlength="3000"></textarea></label>
+                <span class="al-lab">Tâches à répartir</span>
+                <div class="rm-task-add"><input type="text" id="rmTaskWhat" placeholder="Quoi ?" maxlength="80"><select id="rmTaskWho" aria-label="Qui ?"></select><input type="text" id="rmTaskWhen" placeholder="Pour quand ?" maxlength="30"><button class="kbtn kbtn-ghost" id="rmTaskAdd"><span>+</span></button></div>
+                <ul class="rm-tasks" id="rmTasks"></ul>
+              </div>
+              <div class="tool-out">
+                <article class="fa-sheet" id="rmSheet"></article>
+                <div class="fa-actions">
+                  <button class="kbtn kbtn-primary" id="rmSave"><span>Archiver la réunion</span></button>
+                  <button class="kbtn kbtn-ghost" id="rmPrint"><span>Imprimer</span></button>
+                  <button class="link-btn" id="rmTxt">Télécharger (.txt)</button>
+                  <button class="link-btn" id="rmNew">Nouvelle réunion</button>
+                </div>
+                <div class="fa-saved" id="rmArchive"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MALLETTE -->
+          <div class="tool-panel" data-panel="mallette">
+            <div class="retro-head">
+              <div class="seg" id="malPhases"></div>
+              <div class="retro-bar"><i id="malFill"></i><span id="malPct">0 %</span></div>
+            </div>
+            <div class="retro" id="malWrap"></div>
+            <div class="svc-actions">
+              <button class="kbtn kbtn-ghost" id="malTxt"><span>Télécharger la liste (.txt)</span></button>
+              <button class="link-btn" id="malReset">Tout décocher</button>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="chambres">
+            <div class="eisen-intro">
+              <h3>Le plan des chambres</h3>
+              <p>Crée chaque chambre à ses dimensions, place les lits (simples, superposés ou mezzanines), les portes, les fenêtres et les armoires sur le schéma, puis glisse chaque enfant sur son lit. Les contrôles se mettent à jour en direct.</p>
+            </div>
+            <div class="rp-layout">
+              <aside class="rp-side">
+                <div class="rp-new">
+                  <h4>Nouvelle chambre</h4>
+                  <label>Nom<input type="text" id="roomName" placeholder="Ex. Les Hiboux" maxlength="30" autocomplete="off"></label>
+                  <div class="rp-dims">
+                    <label>Largeur (m)<input type="number" id="roomW" min="2" max="12" step="0.5" value="6"></label>
+                    <label>Longueur (m)<input type="number" id="roomH" min="2" max="12" step="0.5" value="5"></label>
+                  </div>
+                  <div class="rp-dims three">
+                    <label>Simples<input type="number" id="roomS" min="0" max="20" value="2"></label>
+                    <label>Superposés<input type="number" id="roomB" min="0" max="10" value="2"></label>
+                    <label>Mezzanines<input type="number" id="roomM" min="0" max="10" value="0"></label>
+                  </div>
+                  <button class="kbtn kbtn-ghost" id="roomAdd"><span>Créer la chambre</span></button>
+                </div>
+                <div class="rp-list" id="roomList"></div>
+                <div class="rp-side-actions">
+                  <button class="kbtn kbtn-primary" id="roomAuto"><span>Répartition automatique</span></button>
+                  <button class="kbtn kbtn-ghost" id="roomPrint"><span>Imprimer les affiches de porte</span></button>
+                  <button class="link-btn" id="roomReset">Retirer tous les enfants des lits</button>
+                  <button class="link-btn" id="roomDemo">Charger des chambres d'exemple</button>
+                </div>
+              </aside>
+              <div class="rp-main">
+                <div class="rp-pool-head"><span class="al-lab">Enfants sans lit</span><span class="rp-pool-n" id="poolCount"></span></div>
+                <div class="room-pool" id="roomPool" aria-label="Enfants sans lit"></div>
+                <div class="rp-stage" id="roomStage"></div>
+              </div>
+            </div>
+            <ul class="sej-checks" id="roomChecks"></ul>
+          </div>
+
+          <div class="tool-panel" data-panel="journee">
+            <div class="tool-grid">
+              <div class="tool-form jr-form">
+                <h3>Construis ta journée type</h3>
+                <label>Tranche d'âge
+                  <select id="jrAge">
+                    <option value="35">3 à 5 ans</option>
+                    <option value="612" selected>6 à 12 ans</option>
+                    <option value="1317">13 à 17 ans</option>
+                  </select>
+                </label>
+                <div class="jr-times">
+                  <label>Lever<input type="time" id="jrWake" value="08:00"></label>
+                  <label>Petit-déjeuner<input type="time" id="jrBreak" value="08:30"></label>
+                  <label>Déjeuner<input type="time" id="jrLunch" value="12:30"></label>
+                  <label>Goûter<input type="time" id="jrSnack" value="16:30"></label>
+                  <label>Dîner<input type="time" id="jrDinner" value="19:00"></label>
+                  <label>Extinction des feux<input type="time" id="jrSleep" value="21:30"></label>
+                </div>
+                <div class="range-field">
+                  <div class="rf-top"><span>Sieste ou temps calme</span><output id="jrNapOut">45 min</output></div>
+                  <input type="range" id="jrNap" min="0" max="150" step="15" value="45">
+                </div>
+                <p class="tiny">Durées de sommeil recommandées par l'American Academy of Sleep Medicine (2016) : 10 à 13 h entre 3 et 5 ans (siestes comprises), 9 à 12 h entre 6 et 12 ans, 8 à 10 h entre 13 et 18 ans.</p>
+              </div>
+              <div class="tool-out jr-out">
+                <svg class="jr-clock" id="jrClock" viewBox="0 0 240 240" role="img" aria-label="Horloge de la journée"></svg>
+                <div class="jr-legend"><span><i class="l-night"></i>Sommeil</span><span><i class="l-nap"></i>Sieste / temps calme</span><span><i class="l-day"></i>Journée</span></div>
+                <ul class="smart-feedback" id="jrFeedback"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="allerg">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Les besoins de chaque enfant</h3>
+                <p class="tiny">Reporte ce qu'indiquent les fiches sanitaires et les PAI : choisis un enfant, puis coche ses allergies et son régime.</p>
+                <label>Enfant<select id="alKid"></select></label>
+                <div><span class="al-lab">Allergies</span><div class="al-chips" id="alKidAl"></div></div>
+                <div><span class="al-lab">Régime et protocole</span><div class="al-chips diet" id="alKidDiet"></div></div>
+              </div>
+              <div class="tool-out">
+                <h3>Le repas du jour</h3>
+                <label class="al-menu-l">Menu<input type="text" id="alMenu" placeholder="Ex. Lasagnes, salade, yaourt aux fruits" maxlength="90"></label>
+                <span class="al-lab">Ce que contient le repas (étiquettes, fiches techniques de la cuisine)</span>
+                <div class="al-chips menu" id="alMenuAl"></div>
+                <div class="al-result" id="alResult"></div>
+              </div>
+            </div>
+            <div class="al-board" id="alBoard"></div>
+          </div>
+
+          <div class="tool-panel" data-panel="argent">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>La banque du séjour</h3>
+                <label>Enfant<select id="agKid"></select></label>
+                <div class="two-col">
+                  <label>Montant (€)<input type="number" id="agAmt" min="0" step="0.5" value="10"></label>
+                  <label>Motif<input type="text" id="agWhy" placeholder="Ex. souvenirs, glace" maxlength="40"></label>
+                </div>
+                <div class="ag-btns">
+                  <button class="kbtn kbtn-primary" id="agIn"><span>Dépôt</span></button>
+                  <button class="kbtn kbtn-ghost" id="agOut"><span>Retrait</span></button>
+                </div>
+                <span class="al-lab">Historique de l'enfant</span>
+                <ul class="ag-hist" id="agHist"></ul>
+              </div>
+              <div class="tool-out">
+                <div class="ag-total"><span>Total en caisse</span><b id="agTotal">0,00 €</b></div>
+                <div class="ag-list" id="agList"></div>
+                <div class="ag-foot">
+                  <button class="kbtn kbtn-ghost" id="agCsv"><span>Exporter (.csv)</span></button>
+                  <button class="link-btn" id="agReset">Remettre les comptes à zéro</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="crise">
+            <div class="eisen-intro">
+              <h3>Que fais-tu si… ?</h3>
+              <p>Six situations à vivre étape par étape. Choisis ta réaction : chaque choix est expliqué, avec les bons réflexes à retenir.</p>
+            </div>
+            <div class="cr-cards" id="crisePick"></div>
+            <div class="quiz-shell crise-shell" id="criseShell" hidden>
+              <div id="criseRun">
+                <div class="crise-top">
+                  <button class="link-btn" id="criseBack">← Autre situation</button>
+                  <span class="crise-dots" id="criseDots"></span>
+                </div>
+                <h3 class="crise-title" id="criseTitle"></h3>
+                <div class="crise-scene"><span class="crise-time" id="criseTime"></span><p id="criseText"></p></div>
+                <div class="quiz-opts" id="criseOpts"></div>
+                <div class="quiz-expl" id="criseExpl"></div>
+                <div class="quiz-nav"><button class="kbtn kbtn-primary" id="criseNext" disabled><span>Suite</span></button></div>
+              </div>
+              <div class="crise-end" id="criseEnd" hidden>
+                <div class="crise-score"><b id="criseScore">0 / 6</b><span id="criseMsg"></span></div>
+                <h4>Les bons réflexes</h4>
+                <ul class="checks" id="criseMemo"></ul>
+                <div class="quiz-nav">
+                  <button class="kbtn kbtn-primary" id="criseAgain"><span>Rejouer</span></button>
+                  <button class="kbtn kbtn-ghost" id="criseOther"><span>Autre situation</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="planning">
+            <div class="pl-top">
+              <div class="pl-lib">
+                <h3>Tes activités</h3>
+                <p class="tiny">Crée tes activités, puis glisse-les dans le planning (ou clique sur une activité, puis sur un créneau). Tu peux mettre plusieurs ateliers au choix dans le même créneau.</p>
+                <div class="pl-add">
+                  <input type="text" id="plName" list="plSugg" placeholder="Ex. Grand jeu des pirates" maxlength="40" autocomplete="off">
+                  <select id="plCat" aria-label="Type d'activité"></select>
+                  <button class="kbtn kbtn-primary" id="plAdd"><span>Ajouter</span></button>
+                </div>
+                <datalist id="plSugg"></datalist><div class="pl-chips" id="plLib"></div>
+              </div>
+              <div class="pl-set">
+                <label>Premier jour<input type="date" id="plStart"></label>
+                <label>Durée (jours)<input type="number" id="plDays" min="2" max="28" value="7"></label>
+                <button class="kbtn kbtn-ghost" id="plPrint"><span>Imprimer le planning</span></button>
+                <button class="link-btn" id="plDemo">Planning d'exemple</button>
+                <button class="link-btn" id="plClear">Vider le planning</button>
+              </div>
+            </div>
+            <div class="pl-wrap"><div class="pl-grid" id="plGrid"></div></div>
+            <div class="pl-bottom">
+              <div class="pl-stats" id="plStats"></div>
+              <ul class="sej-checks" id="plChecks"></ul>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="idees">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Trouve l'activité idéale</h3>
+                <label>Âge des enfants
+                  <select id="idAge"><option value="0">Tous les âges</option><option value="4">3 à 5 ans</option><option value="7">6 à 8 ans</option><option value="10" selected>9 à 12 ans</option><option value="14">13 à 17 ans</option></select>
+                </label>
+                <label>Lieu
+                  <select id="idLieu"><option value="">Peu importe</option><option value="int">À l'intérieur</option><option value="ext">Dehors</option></select>
+                </label>
+                <label>Énergie
+                  <select id="idNrg"><option value="0">Peu importe</option><option value="1">Calme</option><option value="2">Modérée</option><option value="3">Ça bouge !</option></select>
+                </label>
+                <label>Type
+                  <select id="idType"></select>
+                </label>
+                <p class="tiny" id="idCount"></p>
+                <div class="id-more" id="idMore"></div>
+              </div>
+              <div class="tool-out id-out">
+                <div class="wheel-wrap">
+                  <svg class="wheel" id="wheel" viewBox="0 0 300 300" aria-hidden="true"></svg>
+                  <span class="wheel-pin" aria-hidden="true"></span>
+                  <button class="wheel-btn" id="wheelGo">Tourner</button>
+                </div>
+                <div class="id-card" id="idCard" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="fiche">
+            <div class="tool-grid fa-grid">
+              <div class="tool-form fa-form">
+                <h3>Rédige ta fiche d'activité</h3>
+                <label>Titre<input type="text" id="faTitle" maxlength="60" placeholder="Ex. Grand jeu des pirates"></label>
+                <div class="fa-row">
+                  <label>Type<select id="faType"></select></label>
+                  <label>Âge<input type="text" id="faAge" placeholder="8-11 ans" maxlength="20"></label>
+                  <label>Enfants<input type="number" id="faNb" min="1" max="200" value="12"></label>
+                  <label>Durée<input type="text" id="faDur" placeholder="1 h 30" maxlength="20"></label>
+                </div>
+                <label>Lieu<input type="text" id="faLieu" placeholder="Ex. le pré derrière le centre" maxlength="60"></label>
+                <label>Objectif (en lien avec le projet pédagogique)<textarea id="faObj" rows="2" placeholder="Ex. Favoriser la coopération : chaque équipe doit réussir ensemble."></textarea></label>
+                <label>Matériel (un élément par ligne)<textarea id="faMat" rows="3"></textarea></label>
+                <label>Déroulement (une étape par ligne)<textarea id="faDer" rows="4" placeholder="10 min : présentation et règles&#10;40 min : le jeu&#10;10 min : retour au calme et bilan"></textarea></label>
+                <label>Sécurité<textarea id="faSec" rows="2" placeholder="Terrain délimité, signal d'arrêt, trousse, eau…"></textarea></label>
+                <label>Adaptations (âges, handicap, météo)<textarea id="faAdapt" rows="2"></textarea></label>
+                <label>Évaluation (comment saurai-je que c'est réussi ?)<textarea id="faEval" rows="2"></textarea></label>
+              </div>
+              <div class="tool-out fa-out">
+                <div class="fa-meter" id="faMeter"></div>
+                <article class="fa-sheet" id="faSheet"></article>
+                <div class="fa-actions">
+                  <button class="kbtn kbtn-primary" id="faSave"><span>Enregistrer</span></button>
+                  <button class="kbtn kbtn-ghost" id="faPrint"><span>Imprimer</span></button>
+                  <button class="link-btn" id="faTxt">Télécharger (.txt)</button>
+                  <button class="link-btn" id="faNew">Nouvelle fiche</button>
+                </div>
+                <div class="fa-saved" id="faSaved"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="sortie">
+            <div class="tool-grid">
+              <div class="tool-form">
+                <h3>Prépare ta sortie</h3>
+                <label>Destination<input type="text" id="soDest" placeholder="Ex. Lac de la Forêt" maxlength="60"></label>
+                <div class="fa-row three">
+                  <label>Date<input type="date" id="soDate"></label>
+                  <label>Départ<input type="time" id="soDep" value="09:30"></label>
+                  <label>Retour<input type="time" id="soRet" value="17:00"></label>
+                </div>
+                <div class="fa-row two">
+                  <label>Transport
+                    <select id="soTrans"><option value="pied">À pied</option><option value="car">Car</option><option value="minibus">Minibus</option><option value="ligne">Train ou bus de ligne</option><option value="velo">Vélo</option></select>
+                  </label>
+                  <label>Activité sur place<input type="text" id="soAct" placeholder="Ex. randonnée, visite" maxlength="60"></label>
+                </div>
+                <label>Adresse et téléphone du lieu<input type="text" id="soAdr" maxlength="90"></label>
+                <label class="switch"><input type="checkbox" id="soBain"><span></span>Il y aura une baignade</label>
+                <div class="so-head"><span class="al-lab">Enfants qui partent</span><span><button class="link-btn" id="soAll">Tous</button> · <button class="link-btn" id="soNone">Aucun</button></span></div>
+                <div class="so-kids" id="soKids"></div>
+                <span class="al-lab">Encadrants : touche les membres de l'équipe qui partent</span>
+                <div class="al-chips" id="soTeam"></div>
+                <div class="so-team">
+                  <input type="text" id="soAnimName" placeholder="Autre encadrant (prénom)" maxlength="24" autocomplete="off">
+                  <button class="kbtn kbtn-ghost" id="soAnimAdd"><span>Ajouter</span></button>
+                </div>
+                <div class="al-chips" id="soAnims"></div>
+              </div>
+              <div class="tool-out">
+                <div class="so-taux" id="soTaux"></div>
+                <ul class="sej-checks" id="soWarn"></ul>
+                <span class="al-lab so-lab">Dans le sac du responsable</span>
+                <div class="so-check" id="soCheck"></div>
+                <div class="fa-actions">
+                  <button class="kbtn kbtn-primary" id="soPrint"><span>Imprimer la fiche de sortie</span></button>
+                  <button class="link-btn" id="soClear">Nouvelle sortie</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-panel" data-panel="equipes">
+            <div class="tm-head">
+              <div>
+                <h3>Forme des équipes équilibrées</h3>
+                <p>Âges et filles / garçons répartis au mieux. Touche un prénom pour l'écarter du tirage (absent, à l'infirmerie…).</p>
+              </div>
+              <div class="tm-ctrl">
+                <div class="range-field"><div class="rf-top"><span>Nombre d'équipes</span><output id="teamNOut">4</output></div><input type="range" id="teamN" min="2" max="8" value="4"></div>
+                <label class="switch"><input type="checkbox" id="teamBal" checked><span></span>Équilibrer</label>
+                <button class="kbtn kbtn-primary" id="teamGo"><span>Former les équipes</span></button>
+              </div>
+            </div>
+            <div class="team-pick" id="teamPick"></div>
+            <div class="teams" id="teams"></div>
+            <div class="svc-actions"><button class="kbtn kbtn-ghost" id="teamCopy"><span>Copier les équipes</span></button></div>
+          </div>
+
+          <div class="tool-panel" data-panel="chrono">
+            <div class="tool-grid">
+              <div class="tool-out ch-box" id="chBox">
+                <h3>Chrono</h3>
+                <div class="ch-ring">
+                  <svg viewBox="0 0 220 220" aria-hidden="true"><circle class="bg" cx="110" cy="110" r="96"/><circle class="fg" id="chRing" cx="110" cy="110" r="96"/></svg>
+                  <div class="ch-time"><b id="chTime">05:00</b><span id="chLabel">prêt</span></div>
+                </div>
+                <div class="ch-presets" id="chPresets">
+                  <button data-min="1">1 min</button><button data-min="3">3 min</button><button data-min="5" class="on">5 min</button><button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="30">30 min</button>
+                </div>
+                <div class="ch-btns">
+                  <button class="round" id="chMinus" aria-label="Retirer une minute">−1</button>
+                  <button class="kbtn kbtn-primary" id="chStart"><span>Démarrer</span></button>
+                  <button class="round" id="chPlus" aria-label="Ajouter une minute">+1</button>
+                </div>
+                <div class="ch-btns small">
+                  <button class="link-btn" id="chReset">Remettre à zéro</button>
+                  <button class="link-btn" id="chFull">Plein écran</button>
+                </div>
+              </div>
+              <div class="tool-out dr-box">
+                <h3>Tirage au sort</h3>
+                <p class="tiny">Qui commence ? Qui choisit le jeu ? Le tirage se fait parmi les enfants de « Mon groupe », ou parmi ta propre liste.</p>
+                <div class="dr-screen"><span id="drName">?</span></div>
+                <label class="switch"><input type="checkbox" id="drNoRep" checked><span></span>Sans remise : chacun son tour</label>
+                <textarea id="drList" rows="3" placeholder="Liste personnalisée (un nom par ligne). Laisse vide pour utiliser ton groupe."></textarea>
+                <div class="ch-btns">
+                  <button class="kbtn kbtn-primary" id="drGo"><span>Tirer au sort</span></button>
+                  <button class="link-btn" id="drReset">Remettre tout le monde</button>
+                </div>
+                <p class="tiny" id="drLeft"></p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      
+        </section>
+        <footer class="foot">
+          <p>Tes saisies (enfants, santé, téléphones, caisse) restent dans ce navigateur, sur cet appareil : rien n'est envoyé. Fais une <a href="#donnees">sauvegarde</a> régulière et efface tout à la fin du séjour.</p>
+        </footer>
+      </main>
+    </div>
+    <div class="palette" id="palette" aria-hidden="true">
+    <div class="palette-backdrop" data-pclose></div>
+    <div class="palette-box" role="dialog" aria-label="Chercher un outil">
+      <div class="palette-input">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="text" id="paletteInput" placeholder="Chercher un outil : appel, chambres, infirmerie…" autocomplete="off">
+        <button type="button" class="link-btn" data-pclose>Fermer</button>
+      </div>
+      <ul class="palette-list" id="paletteList"></ul>
+    </div>
+  </div>
+
+  
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+  </div>
+  <script src="../data/dist/liste-jeux.js"></script>
+  <script src="donnees.js"></script>
+  <script src="outils-plus.js"></script>
+  <script src="colo.js"></script>
+</body>
+</html>

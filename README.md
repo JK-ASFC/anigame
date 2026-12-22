@@ -53,6 +53,11 @@ anigame/
 ├── data/pjpc.js            Petits jeux, petits chants (jeux sans matériel + chants)
 ├── data/jeux-details.js    Explications détaillées (rôles, scripts, exemples)
 ├── imprimer.html           Livret de fiches à imprimer
+├── colo/                   Ma colo : outils de terrain (d'après Cap Séjour)
+│   ├── colo.js             Les 23 outils de Cap Séjour, le tableau de bord et le menu
+│   ├── outils-plus.js      Les 22 outils ajoutés (un bloc « outil(…) » chacun)
+│   ├── donnees.js          Listes et textes des outils
+│   └── colo.css            Styles, limités à #colo, qui suivent le thème choisi
 ├── en-ligne/               Jeux et outils jouables
 │   ├── scores.html
 │   ├── equipes.html
@@ -121,3 +126,11 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md) et le modèle [docs/modele-jeu.md](docs/
 - **Médias** : les éditeurs/ices ajoutent images, sons et vidéos (50 Mo maximum par fichier, images compressées automatiquement) ou des liens YouTube.
   Les fichiers sont dans l'espace de stockage Supabase `medias` (1 Go gratuit) : pour les longues vidéos, préférer YouTube.
 - **Schémas de terrain** : `assets/schemas.js` (attribués automatiquement aux jeux connus, ou choisis dans l'éditeur).
+
+## Ma colo : les outils de terrain
+
+45 outils pour animateurs/ices et directeurs/ices, classés en cinq familles et filtrables par rôle.
+
+- **Données** : tout reste dans le navigateur (`localStorage`, clés `anigame:colo:…`). Rien ne part vers Supabase, car il y a des informations de santé et des téléphones. L'outil « Sauvegarde et effacement » exporte, restaure et efface.
+- **Ajouter un outil** : copier un bloc `outil(id, famille, icône, rôles, titre, description, { init, rendu })` dans `colo/outils-plus.js`. Il apparaît seul dans le menu, l'accueil et la recherche.
+- **Règles chiffrées** (taux, baignade, températures) : à revérifier chaque année. Sources citées sous chaque outil.
