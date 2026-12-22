@@ -35,11 +35,52 @@
   </header>
   <main class="wrap">
     <h1>🍔 Burger Quiz</h1>
+    <p class="lead">Ketchup contre Mayo sur grand écran, avec les téléphones comme buzzers.</p>
+
     <div class="panel">
-      <p><b>Bientôt ici.</b> L'appli Burger Quiz de la colo va être intégrée dans ce dossier.</p>
-      <p>En attendant, tu peux lire <a href="../../jeu.html?id=burger-quiz">la fiche du jeu</a> et utiliser le <a href="../scores.html">tableau des scores</a> (équipes Ketchup et Mayo déjà prêtes).</p>
+      <h2>📱 J'ai un téléphone : je buzze</h2>
+      <p>Scanne le QR code affiché à l'écran, ou tape le code de 5 lettres.</p>
+      <form id="formBuzz" class="bq-code">
+        <label for="codeBuzz">Code affiché à l'écran</label>
+        <input type="text" id="codeBuzz" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
+        <button class="btn" type="submit">🔴 Ouvrir mon buzzer</button>
+        <p id="errBuzz" role="alert"></p>
+      </form>
     </div>
+
+    <div class="panel">
+      <h2>🖥️ J'anime : sur un ordinateur relié à l'écran</h2>
+      <div class="actions">
+        <a class="btn" href="https://jk-asfc.github.io/burger-quiz/">▶️ Jouer</a>
+        <a class="btn secondary" href="https://jk-asfc.github.io/burger-quiz/admin.html">✏️ Préparer une partie</a>
+        <a class="btn secondary" href="https://jk-asfc.github.io/burger-quiz/guide.html">📖 Guide</a>
+      </div>
+      <ol>
+        <li><b>Prépare.</b> « Composer » crée une partie entière à partir de la banque de questions.</li>
+        <li><b>Imprime la « Fiche animateur »</b> (menu Plus) : c'est là que sont toutes les réponses.</li>
+        <li><b>Lance la partie</b>, puis touche <b>T</b> pour afficher le code des buzzers.</li>
+        <li><b>Prends la main</b> : le même écran donne le QR code de ta télécommande de meneur ou meneuse.</li>
+      </ol>
+      <p>Garde une connexion internet pendant la partie. Ouvre-la une première fois avant la veillée : vidéos et images se chargent alors d'avance.</p>
+    </div>
+
+    <p>Sans ordinateur ? Joue avec <a href="../../jeu.html?id=burger-quiz">la fiche du jeu</a> et le <a href="../scores.html">tableau des scores</a>.</p>
   </main>
-  <!-- INTÉGRATION : remplacer ce fichier par l'appli Burger Quiz (voir README.md de ce dossier). -->
+  <style>
+    .panel .actions a.btn:not(.secondary) { color: #fff; }
+    .bq-code .btn { justify-content: center; }
+    .bq-code { display: grid; gap: .6rem; max-width: 22rem; }
+    .bq-code label { font-weight: 800; }
+    .bq-code input { width: 100%; font-size: 1.6rem; font-weight: 800; letter-spacing: .3em; text-align: center; text-transform: uppercase; }
+    .bq-code #errBuzz { margin: 0; font-weight: 800; min-height: 1.5em; }
+  </style>
+  <script>
+    document.getElementById("formBuzz").onsubmit = e => {
+      e.preventDefault();
+      const code = document.getElementById("codeBuzz").value.trim().toUpperCase();
+      if (!/^[A-Z]{5}$/.test(code)) { document.getElementById("errBuzz").textContent = "Le code compte 5 lettres."; return; }
+      location.href = "https://jk-asfc.github.io/burger-quiz/buzzer.html#" + code;
+    };
+  </script>
 </body>
 </html>

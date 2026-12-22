@@ -1,10 +1,6 @@
-# Burger Quiz – intégration
+# Burger Quiz
 
-Ce dossier accueillera l'appli Burger Quiz existante.
+Cette page ouvre le jeu, publié depuis son propre dépôt : https://github.com/JK-ASFC/burger-quiz
 
-À faire :
-
-1. Copier les fichiers de l'appli dans ce dossier, avec `index.html` comme point d'entrée.
-2. Mettre les chemins en relatif (`./`, `../../assets/…`) pour que tout marche sur GitHub Pages.
-3. Sortir les questions dans un fichier séparé (par ex. `questions.js`) pour que les animateurs/ices puissent créer leurs propres parties sans toucher au code.
-4. Retirer le badge « Bientôt » dans `en-ligne/index.html`.
+- Le jeu se modifie là-bas. Ici, il n'y a que l'entrée : code du buzzer, liens Jouer, Préparer et Guide.
+- Si les adresses `buzzer.html`, `admin.html` ou `guide.html` changent, corriger les liens dans `index.html`.

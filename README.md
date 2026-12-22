@@ -13,7 +13,7 @@ Le site s'utilise dans le navigateur et s'installe comme une application sur And
 | 📚 **Banque de jeux** | 278 fiches (jeux et chants), avec recherche et filtres : catégorie, activité ou veillée, intérieur ou extérieur, tranche d'âge (3-6, 6-10, 8-12, 12-14, 14-17 ans), nombre de joueurs, jeux ou chants. Les jeux complexes (loup-garou, murder party, Fort Boyard…) ont des explications détaillées. |
 | 🖨️ **Fiches à imprimer ou à partager** | Chaque fiche s'imprime en A4 ou s'enregistre en PDF, s'envoie sur WhatsApp (texte mis en forme) ou s'exporte en image. Le bouton « Imprimer ces fiches » crée un livret avec tous les jeux filtrés. |
 | 🎲 **Jeux de société** | Les règles de 228 jeux de société expliquées simplement, rangées par familles (cartes, dés, plateau, stratégie, ambiance, bluff, coopératifs, rapidité, adresse, petits, papier-crayon). |
-| 🎮 **Jeux en ligne** | Tableau des scores (2 à 8 équipes), tirage d'équipes, tireur de lettres et de mots avec chrono, et bientôt le **Burger Quiz**. |
+| 🎮 **Jeux en ligne** | Tableau des scores (2 à 8 équipes), tirage d'équipes, tireur de lettres et de mots avec chrono, et le **Burger Quiz** (buzzers sur téléphone). |
 | ➕ **Proposer un jeu** | Formulaire qui génère la fiche à ajouter à la banque. |
 
 Les 13 catégories sont : Brise-glace, Sportif, Grand jeu, Calme & réflexion, Expression & théâtre, Déduction & rôles, Musique, Coopération, Jeu télé, Enquête & escape, Nature & sciences, Manuel & créatif, Petits jeux, petits chants (PJPC).
@@ -62,7 +62,7 @@ anigame/
 │   ├── scores.html
 │   ├── equipes.html
 │   ├── tirage.html
-│   └── burger-quiz/        Emplacement réservé au Burger Quiz
+│   └── burger-quiz/        Page d'accueil du Burger Quiz (le jeu vit dans le dépôt JK-ASFC/burger-quiz)
 ├── assets/
 │   ├── style.css           Styles responsive (téléphone → vidéoprojecteur)
 │   ├── app.js              Logique commune

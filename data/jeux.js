@@ -736,7 +736,7 @@ window.JEUX = [
     joueurs: [6, 60],
     duree: 75,
     energie: "moyen",
-    materiel: ["Vidéoprojecteur ou écran", "Buzzers ou objets sonores", "L'appli Burger Quiz AniGame (bientôt en ligne)"],
+    materiel: ["Vidéoprojecteur ou écran", "Buzzers ou objets sonores", "Un ordinateur pour l'appli Burger Quiz (facultatif)"],
     but: "Deux équipes, Ketchup et Mayo, s'affrontent sur des manches de questions décalées.",
     deroulement: [
       "Nuggets : questions à choix multiple, une série par équipe.",
