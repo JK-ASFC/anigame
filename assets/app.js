@@ -216,7 +216,7 @@ function fusionnerJeux(locaux, base, garderSupprimes) {
   base.forEach(x => {
     const local = parId.get(x.id);
     const propre = Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined));
-    if (x.edite && local) for (const k of ["histoire", "inclusion", "adaptations"]) if (propre[k] == null && local[k] != null) propre[k] = local[k];
+    if (x.edite && local) for (const k of ["histoire", "inclusion", "adaptations", "dire", "faq"]) if (propre[k] == null && local[k] != null) propre[k] = local[k];
     if (x.edite || !local) parId.set(x.id, x.edite ? propre : (D[x.id] ? Object.assign(propre, D[x.id]) : propre));
     if (x.supprime) { if (garderSupprimes) parId.set(x.id, Object.assign({}, local || {}, propre)); else parId.delete(x.id); }
   });
@@ -295,6 +295,7 @@ function ficheHTML(j, base = "") {
       <div><span class="cat">${esc(cat.nom)}</span><h1>${esc(j.nom)}</h1></div>
     </div>
     <p class="lead">${esc(j.but)}</p>
+    ${j.dire ? `<section class="a-dire"><b>🗣️ À dire au groupe</b><p>${esc(j.dire)}</p></section>` : ""}
     <div class="facts">
       ${j.categorie === "societe" ? "" : `<div class="fact"><b>Moment</b>${j.moment === "veillee" ? "🌙" : j.moment === "activite" ? "☀️" : "☀️🌙"} ${esc(MOMENTS[j.moment])}</div>`}
       ${j.categorie === "societe" ? "" : `<div class="fact"><b>Lieu</b>${j.lieu === "exterieur" ? "🌳" : j.lieu === "interieur" ? "🏠" : "🏠🌳"} ${esc(LIEUX[j.lieu])}</div>`}
@@ -312,6 +313,7 @@ function ficheHTML(j, base = "") {
     ${window.schemaHTML ? schemaHTML(j) : ""}
     ${mediasHTML(j)}
     ${sections}
+    ${j.faq && j.faq.length ? `<section class="bloc faq"><h2>❓ Et si… ?</h2><dl>${j.faq.map(([q, r]) => `<div><dt>${esc(q)}</dt><dd>${esc(r)}</dd></div>`).join("")}</dl></section>` : ""}
     ${inclusionHTML(j)}
     ${j.variantes && j.variantes.length ? `<section class="bloc"><h2>🔀 Variantes</h2>${list(j.variantes)}</section>` : ""}
     ${j.conseils && j.conseils.length ? `<section class="bloc"><h2>💡 Conseils d'anim'</h2>${list(j.conseils)}</section>` : ""}
@@ -328,11 +330,13 @@ function texteWhatsApp(j) {
   L.push(`_${j.but}_`, "");
   L.push(`${j.moment === "veillee" ? "🌙" : "☀️"} ${MOMENTS[j.moment]} · ${j.lieu === "exterieur" ? "🌳" : "🏠"} ${LIEUX[j.lieu]}`);
   L.push(`🎂 ${ageTxt(j.age)} · 👥 ${joueursTxt(j.joueurs)} · ⏱ ${dureeTxt(j.duree)}`, "");
+  if (j.dire) L.push("🗣️ *À dire au groupe*", j.dire, "");
   if (j.materiel && j.materiel.length) { L.push("🎒 *Matériel*"); j.materiel.forEach(m => L.push("• " + m)); L.push(""); }
   if (j.histoire) { L.push("📖 *L'histoire*"); j.histoire.forEach(p => L.push(p, "")); }
   if (j.paroles) { L.push("🎤 *Paroles*"); j.paroles.forEach(l => L.push(l ? "_" + l + "_" : "")); L.push(""); }
   L.push(j.type === "chant" ? "🙌 *Comment l'animer*" : j.type === "conte" ? "🎙️ *Comment le raconter*" : "📋 *Déroulement*"); j.deroulement.forEach((d, i) => L.push(`${i + 1}. ${d}`)); L.push("");
   (j.sections || []).forEach(s => { L.push(`*${s.titre}*`); if (s.texte) L.push(s.texte); (s.items || []).forEach(x => L.push("• " + x)); L.push(""); });
+  if (j.faq && j.faq.length) { L.push("❓ *Et si… ?*"); j.faq.forEach(([q, r]) => L.push(`• _${q}_ ${r}`)); L.push(""); }
   if (j.inclusion && j.inclusion.length) { const E = window.ETIQUETTES_INCLUSION || {}; L.push("♿ *Jouer avec tout le monde* : " + j.inclusion.map(e => E[e] ? E[e].emoji + " " + E[e].nom : e).join(" · ")); (j.adaptations || []).forEach(a => L.push("• " + a)); L.push(""); }
   if (j.variantes && j.variantes.length) { L.push("🔀 *Variantes*"); j.variantes.forEach(v => L.push("• " + v)); L.push(""); }
   if (j.conseils && j.conseils.length) { L.push("💡 *Conseils*"); j.conseils.forEach(v => L.push("• " + v)); L.push(""); }
@@ -438,6 +442,7 @@ async function dessinerFiche(j) {
   }
   titreSection(j.type === "chant" ? "🙌 Comment l'animer" : "📋 Déroulement"); liste(j.deroulement, true);
   (j.sections || []).forEach(s => { titreSection(s.titre); if (s.texte) paragraphe(s.texte, M, 27, "#2b2f3a", LARG); if (s.items) liste(s.items); });
+  if (j.faq && j.faq.length) { titreSection("❓ Et si… ?"); liste(j.faq.map(([q, r]) => q + " " + r)); }
   if (j.variantes && j.variantes.length) { titreSection("🔀 Variantes"); liste(j.variantes); }
   if (j.conseils && j.conseils.length) { titreSection("💡 Conseils d'anim'"); liste(j.conseils); }
   if (j.securite) {

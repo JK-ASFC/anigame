@@ -35,6 +35,10 @@ Les 13 catégories sont : Brise-glace, Sportif, Grand jeu, Calme & réflexion, E
 
 Il n'y a aucune étape de build : ce sont des fichiers HTML, CSS et JS simples. On peut aussi ouvrir `index.html` directement en local, mais l'installation en appli et le mode hors ligne ne marchent qu'en ligne (HTTPS).
 
+## Thèmes
+
+Le bouton 🎨 en haut de chaque page ouvre le choix du thème (33 thèmes, plus les modes « jour ou nuit », « saisons » et « au hasard »). Le choix est gardé sur l'appareil. Pour en ajouter un : une ligne dans `assets/themes.js`, puis `node outils/verifier-themes.js` pour contrôler la lisibilité.
+
 ## Structure
 
 ```

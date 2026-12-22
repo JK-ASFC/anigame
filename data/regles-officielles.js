@@ -75,6 +75,7 @@
     "soc-captain-flip": { url: "https://cdn.svc.asmodee.net/production-asmodeefrv2/uploads/2024/06/PLPCF01FR_RULES_FR_20240104.pdf", source: "Règle officielle de l'éditeur (PlayPunk / Asmodee)" },
     "soc-bomb-busters": { url: "https://cocktailgames.com/wp-content/uploads/2023/10/Bombbusters_regles_BD.pdf", source: "Règle officielle de l'éditeur (Cocktail Games)" },
     "soc-got-five": { url: "https://blueorangegames.eu/wp-content/uploads/2026/02/GOT-FIVE_RULES-FR.pdf", source: "Règle officielle de l'éditeur (Blue Orange)" },
+    "soc-karak": { url: "https://en.play-in.com/pdf/rules_games/karak_regles_fr.pdf", source: "Règle du jeu en français (PDF)" },
     "soc-dobble": { url: "https://images-fr-cdn.asmodee.com/eu-central-1/filer_public/92/3b/923b1bbc-0f39-466c-836f-9e33d911c291/dobb01fr_rules_lr.pdf", source: "Règle officielle de l'éditeur (Asmodee)" },
     "soc-cluedo": { url: "https://instructions.hasbro.com/fr-fr/instruction/clue-board-game-mystery-games-for-2-6-players-family-games-for-kids-ages-8-and-up", source: "Instructions officielles (Hasbro)" }
   };

@@ -11,12 +11,13 @@ const DB = window.DB = (() => {
   const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 
   let dbOk = true;
+  window.addEventListener("online", () => { dbOk = true; });
 
   function alerte(msg) {
     if (document.getElementById("db-alert")) return;
     const div = document.createElement("div");
-    div.id = "db-alert";
-    div.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:4px;z-index:9999;font-size:14px;opacity:0.9;";
+    div.id = "db-alert"; div.className = "toast-hl"; div.setAttribute("role", "status");
+    div.style.cssText = "position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 2rem);left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:14px;z-index:9999;font-size:14px;opacity:0.9;";
     div.textContent = msg;
     document.body.appendChild(div);
     setTimeout(() => { if (div.parentNode) div.remove(); }, 5000);
@@ -32,7 +33,8 @@ const DB = window.DB = (() => {
       }
       return r.status === 204 ? null : r.json();
     } catch (e) {
-      if (dbOk) {
+      /* une réponse d'erreur du serveur n'est pas une panne de réseau */
+      if (dbOk && e instanceof TypeError) {
         dbOk = false;
         alerte("Mode hors-ligne activé : la base de données est inaccessible.");
       }
@@ -118,10 +120,6 @@ const DB = window.DB = (() => {
     },
     /* Propositions */
     async proposer(jeu, auteur) {
-      if (!dbOk) {
-        alerte("Impossible d'envoyer la proposition : hors-ligne.");
-        return;
-      }
       await req("propositions", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ jeu, auteur: auteur || null }) });
     },
     /* Salles partagées */

@@ -55,11 +55,11 @@ const OUTILS = {
   sablier: { t: "⏳ Sablier visuel", c: "#ffd02b", d: "Un grand disque qui fond : les petits voient le temps qui passe.", f() {
     let id = null;
     Tel.ecran(`<p class="doux centre">Choisis une durée</p><div class="puces" style="justify-content:center">${[1, 2, 3, 5, 10, 15].map(m => `<button class="puce" data-m="${m}">${m} min</button>`).join("")}</div>
-      <div class="pousse"><div id="disque" style="width:min(80vw,340px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffd02b 360deg,#2a2f42 0)"></div><div class="moyen" id="t"></div></div>`);
+      <div class="pousse"><div id="disque" style="width:min(80vw,340px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffd02b 360deg,var(--carte2) 0)"></div><div class="moyen" id="t"></div></div>`);
     document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
       clearInterval(id); audio(); Tel.ecranAllume(); const total = b.dataset.m * 60000, fin = Date.now() + total;
       id = setInterval(() => { const r = Math.max(0, fin - Date.now()), deg = r / total * 360, coul = r / total > .5 ? "#33c26b" : r / total > .2 ? "#ffd02b" : "#ff4d4d";
-        $("#disque").style.background = `conic-gradient(${coul} ${deg}deg,#2a2f42 0)`; $("#t").textContent = fmt(r / 1000);
+        $("#disque").style.background = `conic-gradient(${coul} ${deg}deg,var(--carte2) 0)`; $("#t").textContent = fmt(r / 1000);
         if (r <= 0) { clearInterval(id); $("#t").textContent = "C'est fini ! 🎉"; sonnerie(); } }, 250);
     });
     nettoyer = () => clearInterval(id);
@@ -132,7 +132,7 @@ Villageois</textarea></label>${Tel.compteur("nb", "👥 Joueurs", 8, 3, 40)}<but
   } },
   sonometre: { t: "🔊 Sonomètre", c: "#5ccfff", d: "Mesure le bruit du groupe : l'aiguille passe au rouge quand ça crie trop.", f() {
     let flux = null, raf = null;
-    Tel.ecran(`<div class="pousse"><div id="jauge" style="width:100%;height:min(55vh,420px);border-radius:28px;background:#2a2f42;position:relative;overflow:hidden">
+    Tel.ecran(`<div class="pousse"><div id="jauge" style="width:100%;height:min(55vh,420px);border-radius:28px;background:var(--carte2);position:relative;overflow:hidden">
       <div id="niv" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#33c26b;transition:height .1s"></div><div id="emo" style="position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(4rem,25vw,8rem)">🤫</div></div>
       <p class="doux centre" id="msg">Autorise le micro pour commencer. Rien n'est enregistré.</p></div>${Tel.compteur("seuil", "🔴 Seuil d'alerte", 70, 30, 95)}<button class="b xl" id="go">🎙️ Démarrer</button>`);
     Tel.lierCompteurs(() => { });
@@ -200,9 +200,9 @@ Villageois</textarea></label>${Tel.compteur("nb", "👥 Joueurs", 8, 3, 40)}<but
   } },
   metronome: { t: "🥁 Métronome", c: "#a6e05a", d: "Garde le rythme pour une chorégraphie, une batucada ou un chant.", f() {
     let id = null, bpm = 100, n = 0;
-    Tel.ecran(`<div class="pousse"><div id="bat" style="width:min(50vw,200px);aspect-ratio:1;border-radius:50%;background:#2a2f42;transition:background .05s"></div><div class="grand" id="v">100</div><p class="doux">battements par minute</p></div>
+    Tel.ecran(`<div class="pousse"><div id="bat" style="width:min(50vw,200px);aspect-ratio:1;border-radius:50%;background:var(--carte2);transition:background .05s"></div><div class="grand" id="v">100</div><p class="doux">battements par minute</p></div>
       <input type="range" id="r" min="40" max="208" value="100" style="width:100%"><div class="ligne"><button class="b gris" id="tap">👆 Tape le tempo</button><button class="b xl" id="go">▶️ Démarrer</button></div>`);
-    const lancer = () => { clearInterval(id); id = setInterval(() => { const fort = n++ % 4 === 0; note(fort ? 1600 : 1000, .05, "square", .3); $("#bat").style.background = fort ? "#a6e05a" : "#5a7a30"; setTimeout(() => { const b = $("#bat"); if (b) b.style.background = "#2a2f42"; }, 90); }, 60000 / bpm); };
+    const lancer = () => { clearInterval(id); id = setInterval(() => { const fort = n++ % 4 === 0; note(fort ? 1600 : 1000, .05, "square", .3); $("#bat").style.background = fort ? "#a6e05a" : "#5a7a30"; setTimeout(() => { const b = $("#bat"); if (b) b.style.background = "var(--carte2)"; }, 90); }, 60000 / bpm); };
     $("#r").oninput = () => { bpm = +$("#r").value; $("#v").textContent = bpm; if (id) lancer(); };
     $("#go").onclick = () => { audio(); if (id) { clearInterval(id); id = null; $("#go").textContent = "▶️ Démarrer"; } else { n = 0; lancer(); $("#go").textContent = "⏸ Stop"; } };
     let taps = []; $("#tap").onclick = () => { const t = Date.now(); taps = taps.filter(x => t - x < 3000); taps.push(t); if (taps.length > 1) { bpm = Math.round(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1))); bpm = Math.min(208, Math.max(40, bpm)); $("#r").value = bpm; $("#v").textContent = bpm; if (id) lancer(); } };
