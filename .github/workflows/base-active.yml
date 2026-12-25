@@ -30,6 +30,11 @@ jobs:
           echo "::warning::La base ne répond pas : elle est peut-être en pause. Ouvre le tableau de bord Supabase pour la relancer."
           exit 1
 
+      - name: Effacer les séjours partagés arrivés à leur date de fin
+        run: |
+          curl -sf -X POST "$SUPABASE_URL/rest/v1/rpc/colo_purger" -H "apikey: $SUPABASE_CLE" -H "Content-Type: application/json" -d '{}' \
+            || echo "::warning::Effacement automatique impossible : vérifier que base/colo-partage.sql est installé."
+
       - name: Exporter les fiches
         run: |
           EXP=$RUNNER_TEMP/export; mkdir -p $EXP

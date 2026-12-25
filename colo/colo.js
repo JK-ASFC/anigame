@@ -18,10 +18,7 @@
   const euro0 = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   const fmtDate = (d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const shortDate = (d) => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-  const store = {
-    get(k, d) { try { const v = localStorage.getItem('anigame:colo:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('anigame:colo:' + k, JSON.stringify(v)); } catch (e) { toast('Stockage plein ou bloqué : cette saisie ne sera pas gardée. Fais une sauvegarde.'); } },
-  };
+  const store = window.COFFRE.magasin(); // chiffré si un code est posé, fusionné si le séjour est partagé
   const root = document.documentElement;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const pad = (n) => String(n).padStart(2, '0');
@@ -223,6 +220,19 @@
     if (agBal(k.id) > 0 && !confirm(`${k.n} a encore ${euro2.format(agBal(k.id))} d'argent de poche. Le retirer quand même ?`)) return;
     kids = kids.filter((x) => x.id !== k.id); saveKids();
   });
+  /* D'autres saisies de l'équipe sont arrivées : on relit tout ce que cette page garde en mémoire */
+  function recharger() {
+    sej = store.get('sejour', sej); Object.entries(SJ).forEach(([id, k]) => { if (document.activeElement !== $('#' + id)) $('#' + id).value = sej[k] || (id === 'sjTheme' ? 'mer' : ''); });
+    kids = store.get('kids', []).filter((k) => k && k.id && k.n); kids.forEach((k) => { k.al = k.al || []; k.dt = k.dt || []; });
+    team = store.get('team', []); team.forEach((m) => { m.q = m.q || []; if (!ROLES[m.role]) m.role = 'anim'; });
+    nums = store.get('nums', nums); rs = store.get('rooms', { rooms: [], place: {} }); ag = store.get('argent', { ops: [] }); plan = store.get('plan', plan);
+    fiches = store.get('fiches', []); appel = store.get('appel', { p: [], log: [] });
+    svc = store.get('svc', { days: 14 }); svc.off = svc.off || {}; svc.night = svc.night || {}; svc.days = svc.days || 14;
+    sv = store.get('services', sv); sv.custom = sv.custom || []; grp = store.get('groupes', { sets: [], cur: null }); grp.sets = grp.sets || [];
+    trs = store.get('trait', []); trLog = store.get('traitlog', {}); soins = store.get('soins', []); logs = store.get('cahier', []);
+    cs = store.get('caisse', cs); mf = store.get('familles', mf); rm = store.get('reunion', rm); rmArch = store.get('reunions', []); mal = new Set(store.get('mallette2', []));
+    so = store.get('sortie', so); so.team = so.team || []; so.anims = so.anims || []; so.off = so.off || []; so.chk = so.chk || [];
+  }
   function resetLinked() {
     appel = { p: [], log: [] }; store.set('appel', appel);
     rs.place = {}; store.set('rooms', rs);
@@ -1517,7 +1527,7 @@
     const teamOpts = (g) => `<option value="">+ Référent</option>${sortedTeam().filter((m) => !g.ref.includes(m.id)).map((m) => `<option value="${m.id}">${esc(m.n)}</option>`).join('')}`;
     $('#grpMain').innerHTML = `
       <div class="grp-head"><input class="rp-title" id="grpTitle" value="${esc(set.n)}" maxlength="40" aria-label="Nom de la répartition">
-        <div class="rp-tools"><button data-gact="add">+ Groupe</button><button data-gact="equi">Répartir en équilibrant</button><button data-gact="age">Répartir par âge</button><button data-gact="clear">Vider</button><button data-gact="print">Imprimer les fiches</button><button class="danger" data-gact="del">Supprimer</button></div></div>
+        <div class="rp-tools"><button data-gact="add">+ Groupe</button><button data-gact="equi">Répartir en équilibrant</button><button data-gact="age">Répartir par âge</button><button data-gact="clear">Vider</button><button data-gact="print">Imprimer les fiches</button><button data-gact="burger">Envoyer au Burger Quiz</button><button class="danger" data-gact="del">Supprimer</button></div></div>
       <div class="rp-pool-head"><span class="al-lab">Enfants sans groupe</span><span class="rp-pool-n">${free.length} / ${kids.length}</span></div>
       <div class="room-pool${grpKid ? ' sel-target' : ''}" id="grpPool">${free.map(chip).join('')}</div>
       <div class="grp-cols">${set.groups.map((g) => {
@@ -1559,6 +1569,15 @@
     saveGrp();
     toast(left ? `${plural(left, 'enfant')} sans place : augmente les effectifs ou ajoute un groupe` : 'Groupes formés. Ajuste selon les niveaux !');
   }
+  /* Le Burger Quiz (même site) lit cette clé pour former ses équipes : prénoms seuls, valable 24 heures. Format : README */
+  function grpBurger() {
+    const set = curSet(), l = set ? set.groups.map((g) => [g, grpKids(set, g)]).filter(([, k]) => k.length) : [];
+    if (!l.length) { toast('Mets d\'abord des enfants dans les groupes'); return; }
+    if (!confirm('Copier les noms des groupes et les prénoms sur cet appareil pour le Burger Quiz ? Ils n\'y seront pas protégés par ton code. Âges et prénoms seulement, rien sur la santé.')) return;
+    localStorage.setItem('anigame:partage:groupes', JSON.stringify({ v: 1, le: new Date().toISOString(), ensemble: set.n, groupes: l.map(([g, k]) => ({ nom: g.n, emoji: g.e, age: [Math.min(...k.map((x) => x.a)), Math.max(...k.map((x) => x.a))], prenoms: k.map((x) => firstName(x.n)) })) }));
+    toast('Groupes prêts pour le Burger Quiz, sur cet appareil');
+  }
+  { const v = localStorage.getItem('anigame:partage:groupes'); try { if (v && Date.now() - Date.parse(JSON.parse(v).le) > 864e5) localStorage.removeItem('anigame:partage:groupes'); } catch (e) { localStorage.removeItem('anigame:partage:groupes'); } }
   function grpPrint() {
     const set = curSet(); if (!set) return;
     const useful = nums.filter((x) => telDigits(x.t)).slice(0, 4);
@@ -1586,6 +1605,7 @@
       if (a === 'equi' || a === 'age') grpAuto(a);
       if (a === 'clear') { set.place = {}; saveGrp(); }
       if (a === 'print') grpPrint();
+      if (a === 'burger') grpBurger();
       if (a === 'del' && confirm(`Supprimer la répartition « ${set.n} » ?`)) { grp.sets = grp.sets.filter((s) => s !== set); grp.cur = null; saveGrp(); }
       return;
     }
@@ -1976,16 +1996,32 @@
   ];
   const ANIM = ['groupe', 'appel', 'services', 'journee', 'groupes', 'idees', 'fiche', 'sortie', 'equipes', 'chrono', 'allerg', 'crise', 'planning'];
   const DIR = ['groupe', 'equipe', 'appel', 'chambres', 'service', 'planning', 'sortie', 'infirmerie', 'allerg', 'crise', 'cahier', 'caisse', 'argent', 'familles', 'reunion', 'mallette'];
+  const SANTE = ['groupe', 'equipe', 'appel', 'chambres', 'journee', 'planning', 'sortie', 'infirmerie', 'allerg', 'crise', 'urgence', 'secours', 'comptage', 'baignade', 'meteo', 'incident', 'haccp', 'suivi', 'dossiers', 'transmissions', 'ronde', 'materiel', 'partage', 'donnees'];
   TOOLS.forEach((t) => { t.r = (ANIM.includes(t.id) ? 'a' : '') + (DIR.includes(t.id) ? 'd' : ''); });
   const API = { $, $$, D, esc, store, toast, uid, isoDay, parseDay, addDays, today0, hhmm, pad, nowLabel, plural, printPage, csv, download, copyText, checksHtml, confetti, norm, clamp, shuffle, telHref, telFmt, kidNeeds, firstName, icon, go, contactsHtml, fmtDate, shortDate,
     kids: () => sortedKids(), team: () => sortedTeam(), sej: () => sej, plan: () => plan,
-    note(txt, c = 'info', imp = false) { logs.push({ id: uid(), t: Date.now(), c, txt, imp }); store.set('cahier', logs); } };
+    svc: () => svc, grp: () => grp, appel: () => appel, planToday, trDue, ageAt, kidById, memberById, offOf, nightOf, sejJ, sejDays, role: () => role,
+    lire: (k, d) => { try { const v = JSON.parse(window.COFFRE.brut(k)); return v == null ? d : v; } catch (e) { return d; } },
+    ajouterEnfants(l) { l.forEach((x) => { if (addKid(x.n, x.s, x.a, x.b)) { const k = kids[kids.length - 1]; k.al = x.al || []; k.dt = x.dt || []; } }); saveKids(); },
+    /* cahier de bord ; l'équipe qui n'y a pas accès laisse une transmission à la place */
+    note(txt, c = 'info', imp = false) {
+      const l = window.COFFRE.lien();
+      if (l && l.role !== 'd') { const m = window.COFFRE.magasin(); m.set('transmissions', [...m.get('transmissions', []), { id: uid(), t: Date.now(), x: txt, p: imp ? 'Urgent' : 'À savoir', q: 'direction', d: '', f: 0 }]); return; }
+      logs.push({ id: uid(), t: Date.now(), c, txt, imp }); store.set('cahier', logs);
+    } };
   (window.COLO_PLUS || []).forEach((o) => {
     const p = document.createElement('div'); p.className = 'tool-panel'; p.dataset.panel = o.id; $('.tool-panels').appendChild(p);
-    TOOLS.push(o); let pret = false;
-    R[o.id] = () => { if (!pret) { pret = true; if (o.init) o.init(p, API); } if (o.rendu) o.rendu(p, API); };
+    TOOLS.push(o); let pret = false, A = null, corps = p;
+    o.oublier = () => { pret = false; }; // repart d'un panneau neuf, avec les données de l'équipe
+    R[o.id] = () => {
+      if (!pret) { pret = true; A = { ...API, store: window.COFFRE.magasin() }; p.innerHTML = ''; corps = document.createElement('div'); p.appendChild(corps); if (o.init) o.init(corps, A); }
+      if (o.rendu) o.rendu(corps, A);
+    };
   });
-  let role = store.get('role', ''); const duRole = (t) => !role || t.r.includes(role);
+  TOOLS.forEach((t) => { if (SANTE.includes(t.id) && !t.r.includes('s')) t.r += 's'; });
+  const partageRole = () => { const l = window.COFFRE.lien(); return l ? l.role : ''; };
+  let role = partageRole() || store.get('role', ''); const duRole = (t) => !role || t.r.includes(role);
+  const permis = (t) => !partageRole() || partageRole() === 'd' || t.r.includes(partageRole());
   const TOOL = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
   let current = null;
 
@@ -1997,7 +2033,8 @@
 
   function go(name) { const h = name ? '#' + name : '#accueil'; if (location.hash === h) route(); else location.hash = h; }
   function route() {
-    const h = decodeURIComponent(location.hash.slice(1)), t = TOOL[h];
+    let h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('rejoindre=')) { window.COLO_CODE = h.slice(10); history.replaceState(null, '', '#partage'); h = 'partage'; }
+    const t = TOOL[h] && permis(TOOL[h]) ? TOOL[h] : null;
     sideOpen(false);
     updateTop();
     $$('#side a').forEach((a) => a.classList.toggle('on', a.dataset.nav === (t ? h : '')));
@@ -2061,6 +2098,13 @@
     push('caisse', csChecks());
     return out;
   }
+  const CINQ = { a: ['maintenant', 'appel', 'cinqmin', 'suivi', 'transmissions'], s: ['infirmerie', 'allerg', 'dossiers', 'maintenant', 'transmissions'], d: ['maintenant', 'service', 'planning', 'transmissions', 'cahier'] };
+  const mesCinq = () => { const l = (store.get('accueil', {})[role || 'a'] || []).filter((id) => TOOL[id] && permis(TOOL[id])); return l.length ? l : CINQ[role || 'a']; };
+  $('#cinqChoix').addEventListener('change', (e) => {
+    const l = $$('#cinqChoix input:checked').map((x) => x.value); if (l.length > 5) { e.target.checked = false; toast('Cinq boutons au plus : décoche-en un d\'abord'); return; }
+    if (!l.length) return; const garde = mesCinq().filter((x) => l.includes(x)); store.set('accueil', { ...store.get('accueil', {}), [role || 'a']: [...garde, ...l.filter((x) => !garde.includes(x))] }); renderDash();
+  });
+  $('#cinq').addEventListener('click', (e) => { if (e.target.closest('#cqAl')) { $('#toutVoir').open = true; $('#dashAlerts').scrollIntoView({ block: 'center' }); } });
   function renderDash() {
     updateTop();
     const j = sejJ(), N = sejDays();
@@ -2096,18 +2140,23 @@
       </ul>`;
     const al = dashAlerts();
     $('#dashAlerts').innerHTML = `<header><h2>Points d'attention</h2><span>${al.length ? plural(al.length, 'point') : 'tout va bien'}</span></header>` + (al.length ? `<ul class="da-list">${al.slice(0, 8).map(([tool, m]) => `<li><a href="#${tool}"><span class="da-tool" style="--c:${CAT[TOOL[tool].cat].c}">${TOOL[tool].t}</span><span>${m}</span></a></li>`).join('')}</ul>` : '<p class="da-ok">✅ Aucun point bloquant détecté. Bon séjour !</p>');
-    $$('#roles button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.role === role));
+    $$('#roles button').forEach((x) => { x.setAttribute('aria-pressed', x.dataset.role === role); x.hidden = !!partageRole() && x.dataset.role !== role; });
+    // cinq boutons selon le rôle ; le reste est rangé dessous
+    const cinq = mesCinq(), an = dashAlerts().length;
+    $('#cinq').innerHTML = cinq.map((id) => TOOL[id]).map((t) => `<a class="cq" href="#${t.id}" style="--c:${CAT[t.cat].c}"><span>${icon(t.ic)}</span><b>${t.t}</b></a>`).join('') + (vide || !an || role === 'a' ? '' : `<button type="button" class="link-btn cq-al" id="cqAl">⚠️ ${plural(an, 'point')} d'attention</button>`);
+    $('#cinqChoix').innerHTML = TOOLS.filter((t) => permis(t) && duRole(t)).map((t) => `<label><input type="checkbox" value="${t.id}"${cinq.includes(t.id) ? ' checked' : ''}> ${t.t}</label>`).join('');
+    const finie = N && j > N + 3 && kids.length; $('#finSejour').hidden = !finie;
     $('#dashTools').innerHTML = CATS.map(([c, n, col]) => { const l = TOOLS.filter((t) => t.cat === c && duRole(t)); return l.length ? `<section class="dt-cat" style="--c:${col}"><h2>${n}</h2><div class="dt-grid">${l.map((t) => `<a class="tool-card" href="#${t.id}"><span class="tc-ic">${icon(t.ic)}</span><b>${t.t}</b><small>${t.d}</small></a>`).join('')}</div></section>` : ''; }).join('');
   }
 
-  $('#roles').addEventListener('click', (e) => { const b = e.target.closest('[data-role]'); if (!b) return; role = b.dataset.role; store.set('role', role); renderSide(); renderDash(); });
+  $('#roles').addEventListener('click', (e) => { const b = e.target.closest('[data-role]'); if (!b || partageRole()) return; role = b.dataset.role; store.set('role', role); renderSide(); renderDash(); });
 
   /* ---------- Recherche (Ctrl + K) ---------- */
   const palette = $('#palette'), pIn = $('#paletteInput'), pList = $('#paletteList');
   let pRes = [], pSel = 0;
   function pRender() {
     const q = norm(pIn.value.trim());
-    pRes = TOOLS.filter((t) => !q || norm(`${t.t} ${t.d} ${CAT[t.cat].n}`).includes(q));
+    pRes = TOOLS.filter(permis).filter((t) => !q || norm(`${t.t} ${t.d} ${CAT[t.cat].n}`).includes(q));
     pSel = 0;
     pList.innerHTML = pRes.length ? pRes.map((t, i) => `<li data-i="${i}" class="${i === 0 ? 'on' : ''}" style="--c:${CAT[t.cat].c};--i:${Math.min(i, 12)}"><span class="pi">${icon(t.ic)}</span><div><b>${esc(t.t)}</b><small>${esc(t.d)}</small></div><span class="pt">${CAT[t.cat].n}</span></li>`).join('') : '<li class="none">Aucun outil trouvé</li>';
   }
@@ -2128,6 +2177,21 @@
     if (e.key === 'Escape') { if (palette.classList.contains('open')) pClose(); else sideOpen(false); return; }
     if (!typing && e.key === '/') { e.preventDefault(); pOpen(); }
   });
+
+  /* ---------- Séjour partagé : ce qui arrive des autres téléphones ---------- */
+  const occupe = () => { const a = document.activeElement; return palette.classList.contains('open') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && $('#main').contains(a)) || $$('.tool-panel.active textarea, .tool-panel.active input[type=text]').some((x) => x.value && x.value !== x.defaultValue && !x.id.startsWith('so') && !x.id.startsWith('fa')); };
+  function arrivee() {
+    recharger(); (window.COLO_PLUS || []).forEach((o) => { if (o.id !== current && o.oublier) o.oublier(); });
+    if (occupe()) { $('#majEquipe').hidden = false; return; } // on ne coupe jamais une saisie en cours
+    $('#majEquipe').hidden = true; if (current && TOOL[current].oublier) TOOL[current].oublier();
+    if (current) { if (R[current]) R[current](); updateTop(); } else renderDash();
+  }
+  window.addEventListener('colo:distant', arrivee);
+  $('#majEquipe').addEventListener('click', () => { if (document.activeElement) document.activeElement.blur(); $('#majEquipe').hidden = true; recharger(); if (current && TOOL[current].oublier) TOOL[current].oublier(); if (current && R[current]) R[current](); else renderDash(); });
+  const voyant = () => { const l = window.COFFRE.lien(), v = $('#voyant'); v.hidden = !l; if (!l) return; const e = window.COFFRE.etat(), n = window.COFFRE.enAttente(); v.textContent = e.ok === false || n ? '🟠' : '🟢'; v.setAttribute('aria-label', e.ok === false ? 'Partage : hors ligne' : n ? 'Partage : envoi en cours' : 'Partage : à jour'); v.title = v.getAttribute('aria-label'); };
+  window.addEventListener('colo:etat', voyant); voyant();
+  window.COLO_TOAST = toast;
+  { const mot = sessionStorage.getItem('anigame:coffre-mot'); if (mot) { sessionStorage.removeItem('anigame:coffre-mot'); setTimeout(() => alert(mot), 300); } }
 
   /* ---------- Démarrage ---------- */
   if (!plan.start && sej.start) { plan.start = sej.start; store.set('plan', plan); }

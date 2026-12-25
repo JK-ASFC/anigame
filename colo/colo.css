@@ -964,3 +964,28 @@ body.side-open #colo .menu-btn span:nth-child(3) { transform: translateY(-6.5px)
 #colo .kid-av, #colo .ap-av { background: var(--ink); color: var(--papier); } #colo .ap-pai { font-size: 11px; }
 #colo .ap-pai { background: var(--ink); color: var(--papier); }
 #colo .dt-plan .kid-empty { grid-column: 1 / -1; } #colo .side-cat-n { color: color-mix(in srgb, var(--c) 36%, var(--ink)); }
+
+/* ---------- Coffre, partage, accueil à cinq boutons, « Maintenant » ---------- */
+.coffre { min-height: 60vh; display: grid; place-items: center; padding: 1rem; }
+.coffre-ferme #colo { display: none; }
+.coffre-boite { width: min(380px, 100%); display: grid; gap: 12px; justify-items: center; text-align: center; padding: 24px 20px; border-radius: 22px; background: var(--papier); color: var(--encre, #2c3642); }
+.coffre-boite h1 { font-size: 1.4rem; margin: 0; } .coffre-ico { font-size: 2.4rem; } .coffre-boite input { width: 100%; min-height: 52px; font-size: 1.5rem; text-align: center; letter-spacing: .2em; }
+.coffre-err { min-height: 1.4em; margin: 0; font-weight: 800; } .coffre-tel { display: flex; gap: 8px; margin: 4px 0 0; } .coffre-tel a { min-width: 56px; min-height: 44px; display: grid; place-items: center; border-radius: 12px; background: #c4203f; color: #fff; font-weight: 800; }
+.coffre-lien { background: none; border: 0; color: inherit; text-decoration: underline; min-height: 44px; }
+#colo .maj-equipe { width: 100%; min-height: 48px; padding: 10px 14px; margin: 0 0 12px; border-radius: 14px; background: var(--accent); color: var(--sur-accent); font-weight: 800; }
+#colo .fin-sejour { display: block; margin-top: 14px; } #colo [hidden] { display: none !important; }
+#colo .cinq { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+#colo .cq { display: grid; gap: 10px; justify-items: center; align-content: center; text-align: center; min-height: 132px; padding: 14px 10px; border-radius: 20px; background: var(--surface); border: 2px solid var(--c); color: var(--ink); overflow-wrap: anywhere; }
+#colo .cq span { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--c) 28%, var(--papier)); } #colo .cq svg { width: 26px; height: 26px; }
+#colo .cq b { font-size: 1.02rem; line-height: 1.2; } #colo .cq-al { grid-column: 1 / -1; justify-self: start; }
+#colo .cinq-regler summary, #colo .tout-voir > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; } #colo .cinq-regler { margin-top: 6px; }
+#colo .tout-voir > summary { padding: 0 16px; border-radius: 14px; border: 2px solid var(--border-2); background: var(--champ); } #colo .tout-voir > summary::before { content: '▸'; margin-right: 8px; } #colo .tout-voir[open] > summary::before { content: '▾'; }
+#colo .cinq-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; } #colo .cinq-choix label { display: flex; gap: 8px; align-items: center; min-height: 40px; } #colo .cinq-choix input, #colo .ma-qui input { width: 22px; height: 22px; }
+#colo .pa-codes { display: grid; gap: 12px; } #colo .pa-code { padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border-2); } #colo .pa-code h4 { margin: 0 0 8px; }
+#colo .pa-qr { background: #fff; width: min(260px, 100%); border-radius: 12px; padding: 6px; } #colo .pa-qr svg { width: 100%; height: auto; display: block; } #colo .pa-lettres { font-family: ui-monospace, monospace; font-size: 1.1rem; font-weight: 800; overflow-wrap: anywhere; }
+#colo .ma-haut { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; } #colo .ma-haut p { margin: 2px 0; font-size: 1.05rem; }
+#colo .ma-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+#colo .ma-carte { text-align: left; color: var(--ink); gap: 5px; font: inherit; } #colo button.ma-carte > b { font-size: 1.3rem; } #colo .ma-n { font-weight: 800; } #colo .ma-carte small { color: var(--muted); font-weight: 700; } #colo .ma-carte.vide { border-style: dashed; } #colo .ma-carte.tard { border-color: var(--ko); }
+#colo .ma-qui { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; } #colo .ma-qui label { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+#colo .ma-h { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 760px) { #colo .cinq { grid-template-columns: repeat(2, minmax(0, 1fr)); } #colo .cq { min-height: 108px; } #colo .cq:nth-child(5) { grid-column: 1 / -1; min-height: 76px; grid-template-columns: auto auto; justify-content: center; align-items: center; } #colo .cbar { gap: 6px; } #colo .sos { white-space: nowrap; font-size: 13px; padding: 0 8px; flex: none; } #colo .top-sejour { min-width: 0; flex: 1 1 0; } #colo .top-sejour b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }

@@ -56,6 +56,9 @@ anigame/
 ├── colo/                   Ma colo : outils de terrain (d'après Cap Séjour)
 │   ├── colo.js             Les 23 outils de Cap Séjour, le tableau de bord et le menu
 │   ├── outils-plus.js      Les 22 outils ajoutés (un bloc « outil(…) » chacun)
+│   ├── coffre.js           Code d'ouverture, chiffrement, partage, fusion, effacement (chargé en premier)
+│   ├── outils-equipe.js    Partager, Maintenant, Importer les enfants
+│   ├── qr.js               QR codes (qrcode-generator 1.4.4, licence MIT)
 │   ├── donnees.js          Listes et textes des outils
 │   └── colo.css            Styles, limités à #colo, qui suivent le thème choisi
 ├── en-ligne/               Jeux et outils jouables
@@ -131,6 +134,12 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md) et le modèle [docs/modele-jeu.md](docs/
 
 45 outils pour animateurs/ices et directeurs/ices, classés en cinq familles et filtrables par rôle.
 
-- **Données** : tout reste dans le navigateur (`localStorage`, clés `anigame:colo:…`). Rien ne part vers Supabase, car il y a des informations de santé et des téléphones. L'outil « Sauvegarde et effacement » exporte, restaure et efface.
+- **Données** : gardées dans le navigateur, sous les clés `anigame:colo:…`, ou chiffrées sous `anigame:coffre:…` dès qu'un code d'ouverture est posé. Un outil passe toujours par `api.store`, jamais par `localStorage`.
+- **Partage** (`colo/coffre.js`, schéma `base/colo-partage.sql`) : les données sont chiffrées sur le téléphone (AES-GCM 256) avant l'envoi. La base ne reçoit ni le code ni la clé. Trois accès : animation, assistant/e sanitaire, direction. La liste `SEAUX` dit quel rôle reçoit quelle clé ; une nouvelle donnée non listée reste sur l'appareil.
+  - Deux saisies en même temps sont fusionnées (`fusion`), y compris après un moment hors ligne.
+  - Remplacer un code coupe l'accès au serveur et vide les téléphones reliés avec l'ancien, à leur prochaine connexion. Une copie déjà lue ou photographiée ne peut pas être reprise.
+  - Chaque séjour a une date d'effacement (120 jours au plus), appliquée par la base et par chaque téléphone.
+- **Effacement** : « Effacer les données du séjour » garde seulement les clés de la liste `GARDE` (rien de nominatif).
+- **Vers le Burger Quiz** : le bouton « Envoyer au Burger Quiz » des groupes écrit `anigame:partage:groupes`, valable 24 heures : `{"v":1,"le":"2026-12-26T10:00:00.000Z","ensemble":"Couleurs","groupes":[{"nom":"Les Bleus","emoji":"🔵","age":[8,11],"prenoms":["Prénom A"]}]}`.
 - **Ajouter un outil** : copier un bloc `outil(id, famille, icône, rôles, titre, description, { init, rendu })` dans `colo/outils-plus.js`. Il apparaît seul dans le menu, l'accueil et la recherche.
 - **Règles chiffrées** (taux, baignade, températures) : à revérifier chaque année. Sources citées sous chaque outil.
