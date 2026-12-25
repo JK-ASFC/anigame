@@ -58,6 +58,7 @@ anigame/
 │   ├── outils-plus.js      Les 22 outils ajoutés (un bloc « outil(…) » chacun)
 │   ├── coffre.js           Code d'ouverture, chiffrement, partage, fusion, effacement (chargé en premier)
 │   ├── outils-equipe.js    Partager, Maintenant, Importer les enfants
+│   ├── outils-sejour.js    Photos, téléphones, courriers, journal, messages, relais, inspection, diplômes, évacuation, carte, crise
 │   ├── qr.js               QR codes (qrcode-generator 1.4.4, licence MIT)
 │   ├── donnees.js          Listes et textes des outils
 │   └── colo.css            Styles, limités à #colo, qui suivent le thème choisi
@@ -132,7 +133,7 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md) et le modèle [docs/modele-jeu.md](docs/
 
 ## Ma colo : les outils de terrain
 
-45 outils pour animateurs/ices et directeurs/ices, classés en cinq familles et filtrables par rôle.
+59 outils pour animateurs/ices et directeurs/ices, classés en cinq familles et filtrables par rôle.
 
 - **Données** : gardées dans le navigateur, sous les clés `anigame:colo:…`, ou chiffrées sous `anigame:coffre:…` dès qu'un code d'ouverture est posé. Un outil passe toujours par `api.store`, jamais par `localStorage`.
 - **Partage** (`colo/coffre.js`, schéma `base/colo-partage.sql`) : les données sont chiffrées sur le téléphone (AES-GCM 256) avant l'envoi. La base ne reçoit ni le code ni la clé. Trois accès : animation, assistant/e sanitaire, direction. La liste `SEAUX` dit quel rôle reçoit quelle clé ; une nouvelle donnée non listée reste sur l'appareil.

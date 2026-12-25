@@ -17,6 +17,7 @@ const FICHIERS = [
   "./colo/coffre.js",
   "./colo/qr.js",
   "./colo/outils-equipe.js",
+  "./colo/outils-sejour.js",
   "./jeu.html",
   "./contribuer.html",
   "./compte.html",

@@ -11,12 +11,12 @@
   const LIBRES = ['plan', 'role', 'crise', 'accueil']; // aucune donnée personnelle : jamais chiffrées sur l'appareil
   /* Qui voit quoi quand le séjour est partagé : c = toute l'équipe, s = direction et assistant/e sanitaire, d = direction */
   const SEAUX = {
-    c: ['sejour', 'kids', 'team', 'nums', 'plan', 'appel', 'rooms', 'groupes', 'svc', 'services', 'suivi', 'suivi-colonnes', 'transmissions', 'perdus', 'trousseau', 'trousseau-modele', 'sortie', 'fiches', 'rondes', 'avis', 'familles', 'temperatures', 'materiel', 'lieux', 'horaires'],
+    c: ['sejour', 'kids', 'team', 'nums', 'plan', 'appel', 'rooms', 'groupes', 'svc', 'services', 'suivi', 'suivi-colonnes', 'transmissions', 'perdus', 'trousseau', 'trousseau-modele', 'sortie', 'fiches', 'rondes', 'avis', 'familles', 'temperatures', 'materiel', 'lieux', 'horaires', 'photos', 'telephones', 'nouvelles', 'journal', 'evacuations', 'carte'],
     s: ['trait', 'traitlog', 'soins', 'incident', 'incident-etapes', 'dossiers', 'dossiers-colonnes'],
-    d: ['cahier', 'caisse', 'argent', 'reunion', 'reunions', 'mallette2', 'stagiaires', 'objectifs', 'bilan'],
+    d: ['cahier', 'caisse', 'argent', 'reunion', 'reunions', 'mallette2', 'stagiaires', 'objectifs', 'bilan', 'relais', 'inspection', 'diplomes'],
   };
   /* Gardé quand on efface les données des enfants : rien de nominatif */
-  const GARDE = ['plan', 'role', 'crise', 'accueil', 'sejour', 'fiches', 'materiel', 'mallette2', 'suivi-colonnes', 'dossiers-colonnes', 'trousseau-modele', 'objectifs', 'services', 'horaires'];
+  const GARDE = ['plan', 'role', 'crise', 'accueil', 'sejour', 'fiches', 'materiel', 'mallette2', 'suivi-colonnes', 'dossiers-colonnes', 'trousseau-modele', 'objectifs', 'services', 'horaires', 'relais', 'inspection', 'carte', 'evacuations'];
 
   /* ---------- Chiffrement ---------- */
   const te = new TextEncoder(), td = new TextDecoder(), S = window.crypto && window.crypto.subtle;
