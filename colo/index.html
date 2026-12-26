@@ -43,8 +43,11 @@
           <button class="icon-btn menu-btn" id="menuBtn" aria-label="Ouvrir le menu des outils" aria-expanded="false"><span></span><span></span><span></span></button>
           <div class="top-sejour" id="topSejour"></div>
           <button class="icon-btn" id="openPalette" aria-label="Chercher un outil">🔍</button>
+          <a class="icon-btn" id="voyant" href="#partage" hidden>🟢</a>
+          <button class="icon-btn" id="fermerCoffre" aria-label="Fermer Ma colo avec le code" title="Fermer avec le code" hidden>🔒</button>
           <a class="icon-btn sos" href="#urgence">🚨 Urgence</a>
         </div>
+        <button type="button" class="maj-equipe" id="majEquipe" hidden>🔄 Nouvelles infos de l'équipe : actualiser (ta saisie non enregistrée sera perdue)</button>
         <section class="view view-home" id="viewHome">
           <div class="home-head">
             <h1 id="homeTitle">Ma colo</h1>
@@ -52,9 +55,13 @@
             <div class="roles" id="roles" role="group" aria-label="Je suis">
               <button type="button" data-role="">Tout</button>
               <button type="button" data-role="a">Animateur/ice</button>
+              <button type="button" data-role="s">Assistant/e sanitaire</button>
               <button type="button" data-role="d">Directeur/ice</button>
             </div>
           </div>
+          <a class="px-alerte fin-sejour" id="finSejour" href="#donnees" hidden>Le séjour est fini : imprime ce qu'il faut garder, puis efface les données des enfants.</a>
+          <div class="cinq" id="cinq"></div>
+          <details class="cinq-regler"><summary>Choisir mes cinq boutons</summary><div class="cinq-choix" id="cinqChoix"></div></details>
           <div class="dash">
           <details class="dash-card reglages" id="reglages"><summary>⚙️ Régler mon séjour : nom, lieu, dates</summary><div class="setup-grid">
               <label>Nom du séjour<input type="text" id="sjName" placeholder="Ex. Séjour Océan" maxlength="50"></label>
@@ -64,12 +71,14 @@
               <label>Thème<select id="sjTheme"></select></label>
               <label>Organisateur<input type="text" id="sjOrga" placeholder="Ex. Association Les Vagues" maxlength="60"></label>
             </div></details>
+          <details class="tout-voir" id="toutVoir"><summary>Tous les outils et le tableau de bord</summary><div class="dash">
           <div class="dash-tools" id="dashTools"></div>
           <div class="dash-stats" id="dashStats"></div>
           <div class="dash-row">
             <div class="dash-card" id="dashToday"></div>
             <div class="dash-card" id="dashAlerts"></div>
           </div>
+          </div></details>
           
         </div>
         </section>
@@ -95,6 +104,7 @@
                   <textarea id="kidPaste" rows="5" placeholder="Lina, F, 9&#10;Noah; G; 14/03/2016"></textarea>
                   <button class="kbtn kbtn-ghost" id="kidPasteBtn"><span>Importer la liste</span></button>
                 </details>
+                <a class="kbtn kbtn-ghost" href="#import"><span>Importer un fichier Excel</span></a>
                 <div class="kid-actions">
                   <button class="link-btn" id="kidDemo">Charger un groupe d'exemple</button>
                   <button class="link-btn" id="kidCsv">Exporter (.csv)</button>
@@ -753,7 +763,7 @@
       
         </section>
         <footer class="foot">
-          <p>Tes saisies (enfants, santé, téléphones, caisse) restent dans ce navigateur, sur cet appareil : rien n'est envoyé. Fais une <a href="#donnees">sauvegarde</a> régulière et efface tout à la fin du séjour.</p>
+          <p>Tes saisies (enfants, santé, téléphones, caisse) restent sur cet appareil. Si tu <a href="#partage">partages le séjour</a>, elles sont chiffrées avant l'envoi et seule ton équipe peut les lire. Fais une <a href="#donnees">sauvegarde</a> régulière et efface tout à la fin du séjour.</p>
         </footer>
       </main>
     </div>
@@ -773,9 +783,7 @@
     <div class="toasts" id="toasts" aria-live="polite"></div>
     <canvas id="confetti" aria-hidden="true"></canvas>
   </div>
-  <script src="../data/dist/liste-jeux.js"></script>
-  <script src="donnees.js"></script>
-  <script src="outils-plus.js"></script>
-  <script src="colo.js"></script>
+  <!-- coffre.js demande le code d'ouverture s'il y en a un, puis charge les outils -->
+  <script src="coffre.js" data-outils="../data/dist/liste-jeux.js donnees.js qr.js outils-plus.js outils-equipe.js outils-sejour.js outils-jeux.js colo.js"></script>
 </body>
 </html>

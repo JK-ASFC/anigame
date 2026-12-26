@@ -1,6 +1,6 @@
 /* AniGame, Ma colo : outils de terrain ajoutés à ceux de Cap Séjour.
    Chaque outil : { id, cat, ic, t, d, r } + init(panneau, api) une seule fois + rendu(panneau, api) à chaque ouverture.
-   r : 'a' animateur/ice, 'd' directeur/ice. Rien n'est envoyé : tout passe par api.store (navigateur). */
+   r : 'a' animateur/ice, 'd' directeur/ice. Tout passe par api.store (coffre.js) : jamais localStorage en direct. */
 (() => {
   'use strict';
   const O = (window.COLO_PLUS = []);
@@ -13,6 +13,7 @@
   const opts = (l, sel) => l.map((x) => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<option value="${v}"${v === sel ? ' selected' : ''}>${t}</option>`; }).join('');
   const heure = (t) => { const d = new Date(t); return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const nb = (v) => Math.max(0, Math.round(+v || 0));
+  window.COLO_AIDES = { outil, c, li, ol, btn, vide, opts, heure, nb }; // pour les autres fichiers d'outils
 
   /* ================= SÉCURITÉ ================= */
   outil('urgence', 'sante', 'phone', 'ad', 'Urgence', 'Les numéros à toucher et le message d\'alerte prêt à lire au téléphone.', {
@@ -273,14 +274,14 @@
         manque();
       };
       const manque = () => { const f = I[qui] || {}, m = Object.entries(f).filter(([, v]) => v[0] !== '' && v[1] !== '' && +v[1] < +v[0]); const z = A.$('#vaM'); if (z) z.innerHTML = m.length ? `<span class="px-alerte" style="display:block">À retrouver : ${m.map(([n, v]) => `${A.esc(n)} (${v[0] - v[1]})`).join(', ')}</span>` : ''; };
-      this.d = d;
+      this.maj = d;
       A.$('#vaK').onchange = (e) => { qui = e.target.value; d(); };
       A.$('#vaT').oninput = (e) => { const x = e.target; if (!x.dataset.n) return; const f = (I[qui] = I[qui] || {}), v = (f[x.dataset.n] = f[x.dataset.n] || ['', '']); v[x.dataset.i] = x.value; A.store.set('trousseau', I); manque(); };
       A.$('#vaP').onclick = () => { const n = A.$('#vaN').value.trim(); if (n && !M.some((m) => m[0] === n)) { M = [...M, [n, '']]; A.store.set('trousseau-modele', M); A.$('#vaN').value = ''; d(); } };
       const imp = (n, f) => A.printPage('Inventaire de valise', `<h1>Valise de ${n || '…………………'}</h1><table><tr><th>Article</th><th>Conseillé</th><th>Arrivée</th><th>Départ</th></tr>${M.map(([a, q]) => `<tr><td>${A.esc(a)}</td><td>${q || ''}</td><td>${(f[a] || [''])[0]}</td><td>${(f[a] || ['', ''])[1]}</td></tr>`).join('')}</table>`);
       A.$('#vaI').onclick = () => { const k = A.kids().find((x) => x.id === qui); if (k) imp(A.esc(k.n), I[qui] || {}); }; A.$('#vaL').onclick = () => imp('', {});
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   /* ================= ACTIVITÉS ================= */
   outil('cinqmin', 'activites', 'timer', 'a', 'J\'ai 5 minutes', 'Un jeu sans matériel, tout de suite : file d\'attente, car, avant le repas.', {
@@ -377,13 +378,13 @@
         const f = F();
         A.$('#stZ').innerHTML = c(A.esc(qui) + ', ' + ET[et].toLowerCase(), CRI.map((x, i) => `<label>${x}<select data-c="${i}">${NIV.map((n, j) => `<option value="${j}"${(f.n[i] || 0) == j ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`).join('') + `<label>Faits observés et points forts<textarea data-f="f" rows="3">${A.esc(f.f)}</textarea></label><label>Objectifs jusqu'au prochain point<textarea data-f="o" rows="2">${A.esc(f.o)}</textarea></label>${btn('stI', 'Imprimer le suivi')}`);
       };
-      this.d = d;
+      this.maj = d;
       A.$('#stK').onchange = (e) => { qui = e.target.value; d(); }; A.$('#stE').onchange = (e) => { et = e.target.value; d(); };
       A.$('#stA').onclick = () => { const n = A.$('#stN').value.trim(); if (n) { qui = n; F(); A.store.set('stagiaires', S); A.$('#stN').value = ''; d(); } };
       A.$('#stZ').addEventListener('change', (e) => { const f = F(), x = e.target; if (x.dataset.c != null) f.n[x.dataset.c] = +x.value; else if (x.dataset.f) f[x.dataset.f] = x.value; A.store.set('stagiaires', S); });
       A.$('#stZ').addEventListener('click', (e) => { if (!e.target.closest('#stI')) return; const s = S[qui]; A.printPage('Suivi de stagiaire', `<h1>Suivi de ${A.esc(qui)}</h1><p class="muted">${A.esc(A.sej().name || '')}</p><table><tr><th>Critère</th>${ET.map((x) => `<th>${x}</th>`).join('')}</tr>${CRI.map((x, i) => `<tr><td>${x}</td>${[0, 1, 2].map((k) => `<td>${s[k] ? NIV[s[k].n[i] || 0] : ''}</td>`).join('')}</tr>`).join('')}</table>${[0, 1, 2].filter((k) => s[k] && (s[k].f || s[k].o)).map((k) => `<h2>${ET[k]}</h2><p style="white-space:pre-wrap">${A.esc(s[k].f)}</p><p><b>Objectifs :</b> ${A.esc(s[k].o)}</p>`).join('')}<p style="margin-top:40px">Signatures :</p>`); });
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   outil('conflit', 'gestion', 'message', 'ad', 'Gérer un conflit', 'Entre enfants ou dans l\'équipe : les étapes, et une phrase qui ne blesse pas.', {
     init(p, A) {
@@ -417,21 +418,28 @@
 
   outil('donnees', 'sejour', 'shield', 'ad', 'Sauvegarde et effacement', 'Change de téléphone, garde une copie, efface tout à la fin.', {
     init(p, A) {
-      const P = 'anigame:colo:', cles = () => Object.keys(localStorage).filter((k) => k.startsWith(P));
+      const CO = window.COFFRE;
       p.innerHTML = `<div class="px-2">${c('Sauvegarder', '<p>Le fichier contient toutes tes saisies, y compris la santé des enfants. Garde-le pour toi et supprime-le à la fin du séjour.</p>' + btn('doS', 'Télécharger la sauvegarde') + '<p id="doI" class="tiny"></p>')}${c('Restaurer', '<p>Choisis un fichier de sauvegarde. Il remplace ce qui est sur cet appareil.</p><input type="file" id="doF" accept=".json,application/json" aria-label="Fichier de sauvegarde">')}
-        ${c('Fin du séjour : tout effacer', '<p>Imprime d\'abord ce que l\'organisateur doit garder : registre des soins, cahier de bord, comptes.</p>' + btn('doX', 'Effacer toutes les données', 'ko'))}${c('Où sont mes données ?', li(['Uniquement dans ce navigateur, sur cet appareil. AniGame n\'en reçoit rien.', 'Chaque appareil a ses propres données : passe par la sauvegarde pour les transmettre.', 'Vider l\'historique du navigateur les efface aussi : sauvegarde chaque soir.', 'Mets un code sur ton téléphone.']))}</div>`;
+        ${c('Fin du séjour : tout effacer', '<p>Imprime d\'abord ce que l\'organisateur doit garder : registre des soins, cahier de bord, comptes.</p>' + btn('doE', 'Effacer les données du séjour', 'ko') + '<p class="tiny">Retire enfants, équipe, santé, cahier et caisse. Garde le planning, les fiches et le matériel pour la prochaine fois.</p><button type="button" class="link-btn" id="doX">Tout effacer, même le planning et le code</button>')}${c('Où sont mes données ?', li(['Sur cet appareil. Si le séjour est partagé, aussi sur le serveur d\'AniGame, mais chiffrées : personne ne peut les lire sans le code de l\'équipe.', 'Pour travailler à plusieurs, ouvre « Partager avec l\'équipe ».', 'Vider l\'historique du navigateur les efface aussi : sauvegarde chaque soir.', 'Mets un code sur ton téléphone.']))}</div>`;
       this.i = () => { const d = A.store.get('derniere-sauvegarde', 0); A.$('#doI').textContent = d ? `Dernière sauvegarde : ${heure(d)}` : 'Aucune sauvegarde faite depuis cet appareil.'; };
-      A.$('#doS').onclick = () => { A.store.set('derniere-sauvegarde', Date.now()); const o = {}; cles().forEach((k) => { o[k.slice(P.length)] = localStorage.getItem(k); }); A.download(`anigame-colo-${A.isoDay(new Date())}.json`, JSON.stringify({ app: 'anigame-colo', v: 1, date: new Date().toISOString(), donnees: o }), 'application/json'); this.i(); };
+      A.$('#doS').onclick = () => { A.store.set('derniere-sauvegarde', Date.now()); const o = {}; CO.cles().forEach((k) => { o[k] = CO.brut(k); }); A.download(`anigame-colo-${A.isoDay(new Date())}.json`, JSON.stringify({ app: 'anigame-colo', v: 1, date: new Date().toISOString(), donnees: o }), 'application/json'); this.i(); };
       A.$('#doF').onchange = async (e) => {
         const f = e.target.files[0]; if (!f) return; let o = null;
         try { o = JSON.parse(await f.text()); } catch (x) { /* fichier illisible */ }
         const ok = o && o.app === 'anigame-colo' && o.donnees && Object.values(o.donnees).every((v) => { try { JSON.parse(v); return typeof v === 'string'; } catch (x) { return false; } });
         e.target.value = '';
         if (!ok) return A.toast('Ce fichier n\'est pas une sauvegarde AniGame');
+        if (CO.lien()) return A.toast('Quitte d\'abord le partage : la sauvegarde remplacerait le travail de toute l\'équipe');
         if (!confirm(`Remplacer les données de cet appareil par la sauvegarde du ${new Date(o.date).toLocaleDateString('fr-FR')} ?`)) return;
-        cles().forEach((k) => localStorage.removeItem(k)); Object.entries(o.donnees).forEach(([k, v]) => localStorage.setItem(P + k, v)); location.hash = ''; location.reload();
+        CO.cles().forEach(CO.oter); await CO.fini(); Object.entries(o.donnees).forEach(([k, v]) => { if (/^[a-z0-9-]{1,40}$/.test(k) && k !== 'partage') CO.poser(k, v); }); await CO.fini(); location.hash = ''; location.reload();
       };
-      A.$('#doX').onclick = () => { if (!confirm('Effacer définitivement enfants, équipe, santé, caisse, cahier et planning de cet appareil ?') || !confirm('Dernière vérification : as-tu imprimé ou sauvegardé ce qui doit être gardé ?')) return; cles().forEach((k) => localStorage.removeItem(k)); location.hash = ''; location.reload(); };
+      A.$('#doE').onclick = async () => {
+        const l = CO.lien(), dir = l && l.role === 'd';
+        if (!confirm(dir ? 'Effacer le séjour partagé pour TOUTE l\'équipe : sur le serveur, sur cet appareil, et sur chaque téléphone relié dès qu\'il aura du réseau ?' : 'Effacer enfants, équipe, santé, cahier et caisse de cet appareil ? Le planning, les fiches et le matériel restent.') || !confirm('Dernière vérification : as-tu imprimé ce que l\'organisateur doit garder (registre des soins, cahier, comptes) ?')) return;
+        try { if (dir) await CO.effacerSejour(); else await CO.vider(); } catch (e) { return A.toast('Effacement impossible pour l\'instant : ' + (e.serveur ? e.message : 'pas de réseau')); }
+        location.hash = ''; location.reload();
+      };
+      A.$('#doX').onclick = async () => { if (CO.lien() && CO.lien().role === 'd') return A.toast('Le séjour est partagé : efface d\'abord les données du séjour, sinon elles resteraient sur le serveur'); if (!confirm('Effacer définitivement enfants, équipe, santé, caisse, cahier et planning de cet appareil ?') || !confirm('Dernière vérification : as-tu imprimé ou sauvegardé ce qui doit être gardé ?')) return; await CO.vider(true); location.hash = ''; location.reload(); };
     },
     rendu() { this.i(); } });
 })();

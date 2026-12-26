@@ -692,3 +692,29 @@ dialog.themes[open] { display: flex; flex-direction: column; }
 @media (min-width: 761px) { .site-nav a { padding: .5rem .7rem; font-size: .94rem; } .site-nav { gap: .2rem; } }
 @media (max-width: 760px) { .site-nav a { font-size: .66rem; letter-spacing: -.02em; padding-inline: 0; } }
 @media (max-width: 360px) { .site-nav a { font-size: .58rem; } }
+
+/* Outils sous chaque fiche : adapter, images, recettes, paroles en grand */
+.plus-bloc summary { cursor: pointer; } .plus-bloc summary h2 { display: inline; margin: 0; }
+.plus-choix { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0; }
+.plus-nb { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-weight: 800; margin: .7rem 0; }
+.plus-nb input, .plus-nb select { font: inherit; padding: .5rem .7rem; border-radius: 12px; border: 2px solid currentColor; max-width: 11rem; background: #fff; color: #222; }
+.plus-bloc .petit { font-size: .9rem; opacity: .85; }
+.pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .7rem; margin: .8rem 0; }
+.pic { font: inherit; display: grid; gap: .25rem; justify-items: center; text-align: center; padding: .8rem .5rem; border-radius: 16px; border: 3px solid #2b2f3a; background: #fff; color: #222; cursor: pointer; }
+.pic-i { font-size: 3rem; line-height: 1.15; }
+.karaoke { position: fixed; inset: 0; z-index: 999; background: #14172a; color: #fff; display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); }
+.karaoke button { font: inherit; font-weight: 800; padding: .6rem .9rem; min-height: 44px; border-radius: 12px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; }
+.karaoke button[aria-pressed="true"], .karaoke [data-k="go"] { background: #ffd02b; color: #14172a; border-color: #ffd02b; }
+.ka-haut, .ka-bas { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; } .ka-bas { justify-content: center; }
+.ka-pas { display: flex; justify-content: center; gap: .8rem; padding: .6rem; } .ka-pas i { width: 16px; height: 16px; border-radius: 50%; background: #4a4f70; } .ka-pas i.on { background: #ffd02b; }
+.ka-txt { flex: 1; min-height: 0; overflow-y: auto; position: relative; text-align: center; padding: 30vh 0; }
+.ka-txt p { font-size: clamp(1.5rem, 5.5vw, 4rem); line-height: 1.25; font-weight: 800; margin: .5em 0; opacity: .4; cursor: pointer; overflow-wrap: anywhere; } .ka-txt p.on { opacity: 1; color: #ffd02b; } .ka-txt p.vide { height: .5em; }
+.ka-txt small { display: block; font-size: .5em; color: #fff; font-weight: 600; }
+.ka-gestes { max-height: 30vh; overflow: auto; margin: .4rem 0; }
+@media print { .plus-bloc, .karaoke { display: none !important; } }
+.raccourcis { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.mo { margin: 2rem 0; scroll-margin-top: 90px; }
+.mo-l { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: .8rem; }
+.mo-l a { display: grid; gap: .3rem; height: 100%; align-content: start; padding: .9rem 1rem; border-radius: 16px; background: #fff; color: #222; text-decoration: none; border: 2px solid #2b2f3a; }
+.mo-l a:hover, .mo-l a:focus-visible { outline: 3px solid #ffd02b; }
+.mo-l small { font-weight: 700; opacity: .75; }
