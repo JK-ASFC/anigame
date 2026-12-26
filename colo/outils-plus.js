@@ -274,14 +274,14 @@
         manque();
       };
       const manque = () => { const f = I[qui] || {}, m = Object.entries(f).filter(([, v]) => v[0] !== '' && v[1] !== '' && +v[1] < +v[0]); const z = A.$('#vaM'); if (z) z.innerHTML = m.length ? `<span class="px-alerte" style="display:block">À retrouver : ${m.map(([n, v]) => `${A.esc(n)} (${v[0] - v[1]})`).join(', ')}</span>` : ''; };
-      this.d = d;
+      this.maj = d;
       A.$('#vaK').onchange = (e) => { qui = e.target.value; d(); };
       A.$('#vaT').oninput = (e) => { const x = e.target; if (!x.dataset.n) return; const f = (I[qui] = I[qui] || {}), v = (f[x.dataset.n] = f[x.dataset.n] || ['', '']); v[x.dataset.i] = x.value; A.store.set('trousseau', I); manque(); };
       A.$('#vaP').onclick = () => { const n = A.$('#vaN').value.trim(); if (n && !M.some((m) => m[0] === n)) { M = [...M, [n, '']]; A.store.set('trousseau-modele', M); A.$('#vaN').value = ''; d(); } };
       const imp = (n, f) => A.printPage('Inventaire de valise', `<h1>Valise de ${n || '…………………'}</h1><table><tr><th>Article</th><th>Conseillé</th><th>Arrivée</th><th>Départ</th></tr>${M.map(([a, q]) => `<tr><td>${A.esc(a)}</td><td>${q || ''}</td><td>${(f[a] || [''])[0]}</td><td>${(f[a] || ['', ''])[1]}</td></tr>`).join('')}</table>`);
       A.$('#vaI').onclick = () => { const k = A.kids().find((x) => x.id === qui); if (k) imp(A.esc(k.n), I[qui] || {}); }; A.$('#vaL').onclick = () => imp('', {});
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   /* ================= ACTIVITÉS ================= */
   outil('cinqmin', 'activites', 'timer', 'a', 'J\'ai 5 minutes', 'Un jeu sans matériel, tout de suite : file d\'attente, car, avant le repas.', {
@@ -378,13 +378,13 @@
         const f = F();
         A.$('#stZ').innerHTML = c(A.esc(qui) + ', ' + ET[et].toLowerCase(), CRI.map((x, i) => `<label>${x}<select data-c="${i}">${NIV.map((n, j) => `<option value="${j}"${(f.n[i] || 0) == j ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`).join('') + `<label>Faits observés et points forts<textarea data-f="f" rows="3">${A.esc(f.f)}</textarea></label><label>Objectifs jusqu'au prochain point<textarea data-f="o" rows="2">${A.esc(f.o)}</textarea></label>${btn('stI', 'Imprimer le suivi')}`);
       };
-      this.d = d;
+      this.maj = d;
       A.$('#stK').onchange = (e) => { qui = e.target.value; d(); }; A.$('#stE').onchange = (e) => { et = e.target.value; d(); };
       A.$('#stA').onclick = () => { const n = A.$('#stN').value.trim(); if (n) { qui = n; F(); A.store.set('stagiaires', S); A.$('#stN').value = ''; d(); } };
       A.$('#stZ').addEventListener('change', (e) => { const f = F(), x = e.target; if (x.dataset.c != null) f.n[x.dataset.c] = +x.value; else if (x.dataset.f) f[x.dataset.f] = x.value; A.store.set('stagiaires', S); });
       A.$('#stZ').addEventListener('click', (e) => { if (!e.target.closest('#stI')) return; const s = S[qui]; A.printPage('Suivi de stagiaire', `<h1>Suivi de ${A.esc(qui)}</h1><p class="muted">${A.esc(A.sej().name || '')}</p><table><tr><th>Critère</th>${ET.map((x) => `<th>${x}</th>`).join('')}</tr>${CRI.map((x, i) => `<tr><td>${x}</td>${[0, 1, 2].map((k) => `<td>${s[k] ? NIV[s[k].n[i] || 0] : ''}</td>`).join('')}</tr>`).join('')}</table>${[0, 1, 2].filter((k) => s[k] && (s[k].f || s[k].o)).map((k) => `<h2>${ET[k]}</h2><p style="white-space:pre-wrap">${A.esc(s[k].f)}</p><p><b>Objectifs :</b> ${A.esc(s[k].o)}</p>`).join('')}<p style="margin-top:40px">Signatures :</p>`); });
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   outil('conflit', 'gestion', 'message', 'ad', 'Gérer un conflit', 'Entre enfants ou dans l\'équipe : les étapes, et une phrase qui ne blesse pas.', {
     init(p, A) {

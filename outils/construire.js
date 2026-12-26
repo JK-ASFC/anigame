@@ -6,7 +6,7 @@
  */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const racine = path.join(__dirname, "..");
-const SOURCES = ["jeux", "jeux-drive", "jeux-web", "jeux-ages", "pjpc", "jeux-complements", "jeux-nextanim", "jeux-animation-2", "grands-jeux-complets", "contes", "comptines", "societe", "societe-2", "societe-3", "societe-4", "jeux-details", "regles-officielles", "inclusion", "explications"];
+const SOURCES = ["jeux", "jeux-drive", "jeux-web", "jeux-ages", "pjpc", "jeux-complements", "jeux-nextanim", "jeux-animation-2", "grands-jeux-complets", "moments", "contes", "comptines", "societe", "societe-2", "societe-3", "societe-4", "jeux-details", "regles-officielles", "inclusion", "explications"];
 const ctx = { window: { JEUX: [] } }; vm.createContext(ctx);
 for (const f of SOURCES) vm.runInContext(fs.readFileSync(path.join(racine, "data", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
 const W = ctx.window, J = W.JEUX;
@@ -28,6 +28,12 @@ for (const [id, x] of Object.entries(W.EXPLICATIONS || {})) {
   if (x.si) j.faq = x.si;
 }
 
+// moments d'utilisation, saisons et quantités des recettes (data/moments.js)
+const fiche = (id, ou) => { const j = J.find(x => x.id === id); if (!j) throw new Error(`Fiche inconnue dans ${ou} : ${id}`); return j; };
+for (const [u, l] of Object.entries(W.MOMENTS.usages)) for (const id of Array.isArray(l) ? l : Object.keys(l)) { const j = fiche(id, "moments"); (j.usages = j.usages || []).includes(u) || j.usages.push(u); if (!Array.isArray(l)) j.lieux = l[id]; }
+for (const [id, l] of Object.entries(W.MOMENTS.saisons)) fiche(id, "saisons").saisons = l;
+for (const [id, r] of Object.entries(W.RECETTES)) fiche(id, "recettes").recette = r;
+
 // contrôle : identifiants uniques et champs obligatoires
 const vus = new Set();
 for (const j of J) {
@@ -36,7 +42,7 @@ for (const j of J) {
   for (const k of ["nom", "categorie", "age", "joueurs", "but", "deroulement"]) if (j[k] == null) throw new Error(`Champ « ${k} » manquant : ${j.id}`);
 }
 
-const LEGER = ["id", "nom", "categorie", "famille", "moment", "lieu", "age", "joueurs", "duree", "energie", "but", "materiel", "type", "inclusion", "explications"];
+const LEGER = ["id", "nom", "categorie", "famille", "moment", "lieu", "age", "joueurs", "duree", "energie", "but", "materiel", "type", "inclusion", "explications", "usages", "lieux", "saisons", "recette"];
 const leger = j => Object.fromEntries(LEGER.filter(k => j[k] !== undefined && j[k] !== "").map(k => [k, j[k]]));
 const ecrire = (nom, contenu) => { fs.writeFileSync(path.join(racine, "data/dist", nom), contenu); console.log(nom.padEnd(22), (Buffer.byteLength(contenu) / 1024).toFixed(0) + " Ko"); };
 const js = o => JSON.stringify(o);

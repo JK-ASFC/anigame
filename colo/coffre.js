@@ -11,12 +11,12 @@
   const LIBRES = ['plan', 'role', 'crise', 'accueil']; // aucune donnée personnelle : jamais chiffrées sur l'appareil
   /* Qui voit quoi quand le séjour est partagé : c = toute l'équipe, s = direction et assistant/e sanitaire, d = direction */
   const SEAUX = {
-    c: ['sejour', 'kids', 'team', 'nums', 'plan', 'appel', 'rooms', 'groupes', 'svc', 'services', 'suivi', 'suivi-colonnes', 'transmissions', 'perdus', 'trousseau', 'trousseau-modele', 'sortie', 'fiches', 'rondes', 'avis', 'familles', 'temperatures', 'materiel', 'lieux', 'horaires', 'photos', 'telephones', 'nouvelles', 'journal', 'evacuations', 'carte'],
+    c: ['sejour', 'kids', 'team', 'nums', 'plan', 'appel', 'rooms', 'groupes', 'svc', 'services', 'suivi', 'suivi-colonnes', 'transmissions', 'perdus', 'trousseau', 'trousseau-modele', 'sortie', 'fiches', 'rondes', 'avis', 'familles', 'temperatures', 'materiel', 'lieux', 'horaires', 'photos', 'telephones', 'nouvelles', 'journal', 'evacuations', 'carte', 'chasse', 'courses'],
     s: ['trait', 'traitlog', 'soins', 'incident', 'incident-etapes', 'dossiers', 'dossiers-colonnes'],
     d: ['cahier', 'caisse', 'argent', 'reunion', 'reunions', 'mallette2', 'stagiaires', 'objectifs', 'bilan', 'relais', 'inspection', 'diplomes'],
   };
   /* Gardé quand on efface les données des enfants : rien de nominatif */
-  const GARDE = ['plan', 'role', 'crise', 'accueil', 'sejour', 'fiches', 'materiel', 'mallette2', 'suivi-colonnes', 'dossiers-colonnes', 'trousseau-modele', 'objectifs', 'services', 'horaires', 'relais', 'inspection', 'carte', 'evacuations'];
+  const GARDE = ['plan', 'role', 'crise', 'accueil', 'sejour', 'fiches', 'materiel', 'mallette2', 'suivi-colonnes', 'dossiers-colonnes', 'trousseau-modele', 'objectifs', 'services', 'horaires', 'relais', 'inspection', 'carte', 'evacuations', 'chasse', 'courses'];
 
   /* ---------- Chiffrement ---------- */
   const te = new TextEncoder(), td = new TextDecoder(), S = window.crypto && window.crypto.subtle;
@@ -205,7 +205,7 @@
     cles().filter((k) => tout || !GARDE.includes(k)).forEach(oter); await file;
     if (!tout && grp && grp.sets) { grp.sets.forEach((s) => { s.place = {}; }); poser('groupes', J(grp)); }
     if (!tout && rooms && rooms.rooms) { rooms.place = {}; poser('rooms', J(rooms)); }
-    localStorage.removeItem('anigame:partage:groupes');
+    localStorage.removeItem('bq_macolo');
     if (tout) { localStorage.removeItem(META); sessionStorage.removeItem(SESSION); }
     await file;
   }
@@ -255,7 +255,7 @@
     };
     z.querySelector('#coffreOubli').onclick = async () => {
       if (!confirm('Sans le code, les données de cet appareil sont illisibles. Si le séjour est partagé, tu peux tout retrouver en le rejoignant à nouveau avec le code de l\'équipe.\n\nEffacer cet appareil et recommencer ?') || !confirm('Dernière vérification : effacer définitivement les données de « Ma colo » sur cet appareil ?')) return;
-      Object.keys(localStorage).filter((k) => k.startsWith(PC) || k.startsWith(P)).forEach((k) => localStorage.removeItem(k)); [META, ESSAIS, 'anigame:partage:groupes'].forEach((k) => localStorage.removeItem(k)); location.reload();
+      Object.keys(localStorage).filter((k) => k.startsWith(PC) || k.startsWith(P)).forEach((k) => localStorage.removeItem(k)); [META, ESSAIS, 'bq_macolo'].forEach((k) => localStorage.removeItem(k)); location.reload();
     };
   }
   async function apresOuverture() {

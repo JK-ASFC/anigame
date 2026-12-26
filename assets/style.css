@@ -712,3 +712,9 @@ dialog.themes[open] { display: flex; flex-direction: column; }
 .ka-txt small { display: block; font-size: .5em; color: #fff; font-weight: 600; }
 .ka-gestes { max-height: 30vh; overflow: auto; margin: .4rem 0; }
 @media print { .plus-bloc, .karaoke { display: none !important; } }
+.raccourcis { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.mo { margin: 2rem 0; scroll-margin-top: 90px; }
+.mo-l { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: .8rem; }
+.mo-l a { display: grid; gap: .3rem; height: 100%; align-content: start; padding: .9rem 1rem; border-radius: 16px; background: #fff; color: #222; text-decoration: none; border: 2px solid #2b2f3a; }
+.mo-l a:hover, .mo-l a:focus-visible { outline: 3px solid #ffd02b; }
+.mo-l small { font-weight: 700; opacity: .75; }

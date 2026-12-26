@@ -51,6 +51,12 @@ anigame/
 ├── data/jeux-web.js        Jeux classiques de colo (repérés sur le web)
 ├── data/jeux-ages.js        Jeux ajoutés pour équilibrer les tranches d'âge
 ├── data/pjpc.js            Petits jeux, petits chants (jeux sans matériel + chants)
+├── data/grands-jeux-complets.js  Cinq grands jeux complets (fiches)
+├── data/kits.js            Histoire, rôles, cartes, indices et points de ces grands jeux (`kit.html`)
+├── data/moments.js         Attente, premier jour, calme, ados, saisons ; quantités des recettes (`RECETTES`)
+├── data/chants-tempo.js    Rythme et gestes pour « Paroles en grand »
+├── assets/fiche-plus.js    Sous chaque fiche : adapter, consignes en images, recette, paroles en grand
+├── kit.html, moments.html  Kits à imprimer, et « Quel jeu, à quel moment ? »
 ├── data/jeux-details.js    Explications détaillées (rôles, scripts, exemples)
 ├── imprimer.html           Livret de fiches à imprimer
 ├── colo/                   Ma colo : outils de terrain (d'après Cap Séjour)
@@ -59,6 +65,7 @@ anigame/
 │   ├── coffre.js           Code d'ouverture, chiffrement, partage, fusion, effacement (chargé en premier)
 │   ├── outils-equipe.js    Partager, Maintenant, Importer les enfants
 │   ├── outils-sejour.js    Photos, téléphones, courriers, journal, messages, relais, inspection, diplômes, évacuation, carte, crise
+│   ├── outils-jeux.js      Chasse au trésor, fil d'histoire, jeux selon la malle, liste de courses
 │   ├── qr.js               QR codes (qrcode-generator 1.4.4, licence MIT)
 │   ├── donnees.js          Listes et textes des outils
 │   └── colo.css            Styles, limités à #colo, qui suivent le thème choisi
@@ -141,6 +148,6 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md) et le modèle [docs/modele-jeu.md](docs/
   - Remplacer un code coupe l'accès au serveur et vide les téléphones reliés avec l'ancien, à leur prochaine connexion. Une copie déjà lue ou photographiée ne peut pas être reprise.
   - Chaque séjour a une date d'effacement (120 jours au plus), appliquée par la base et par chaque téléphone.
 - **Effacement** : « Effacer les données du séjour » garde seulement les clés de la liste `GARDE` (rien de nominatif).
-- **Vers le Burger Quiz** : le bouton « Envoyer au Burger Quiz » des groupes écrit `anigame:partage:groupes`, valable 24 heures : `{"v":1,"le":"2026-12-26T10:00:00.000Z","ensemble":"Couleurs","groupes":[{"nom":"Les Bleus","emoji":"🔵","age":[8,11],"prenoms":["Prénom A"]}]}`.
+- **Vers le Burger Quiz** : le bouton « Envoyer au Burger Quiz » des groupes écrit `bq_macolo` (même origine, prénoms seulement) puis ouvre l'admin du quiz, qui propose l'import et efface la clé. Sans import, « Ma colo » l'efface après 24 heures : `{"v":1,"at":1766743200000,"groupes":[{"id":"abc","nom":"Les Bleus","age":8,"enfants":["Prénom A"]}]}`.
 - **Ajouter un outil** : copier un bloc `outil(id, famille, icône, rôles, titre, description, { init, rendu })` dans `colo/outils-plus.js`. Il apparaît seul dans le menu, l'accueil et la recherche.
 - **Règles chiffrées** (taux, baignade, températures) : à revérifier chaque année. Sources citées sous chaque outil.

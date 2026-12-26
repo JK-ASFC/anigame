@@ -15,18 +15,18 @@
       const S = A.store, esc = A.esc; let e = S.get('photos', {}); const ET = [['oui', 'Oui'], ['non', 'Non']];
       p.innerHTML = `<div class="px">${c('Pas de photo de ces enfants', '<div id="phN" class="ph-non"></div><div class="px-b">' + btn('phC', 'Copier la liste', 'ghost') + btn('phI', 'Imprimer', 'ghost') + '</div><p class="tiny">Sans réponse notée, un enfant est compté comme « non ».</p>')}
         ${c('Les réponses des familles', '<div id="phL"></div><div class="px-b"><button type="button" class="link-btn" id="phT">Noter « oui » pour tous ceux sans réponse</button></div>')}</div>`;
-      this.d = () => {
+      this.maj = () => {
         const n = sansPhoto(A), K = A.kids();
         A.$('#phN').innerHTML = !K.length ? vide('Ajoute d\'abord les enfants dans « Mon groupe ».') : n.length ? n.map((k) => `<span>${esc(k.n)}${e[k.id] ? '' : ' <small>sans réponse</small>'}</span>`).join('') : '<p>Toutes les familles ont dit oui.</p>';
         A.$('#phL').innerHTML = K.map((k) => `<div class="li-choix"><b>${esc(k.n)}</b><span>${ET.map(([v, t]) => `<button type="button" class="px-x" data-k="${k.id}" data-v="${v}" aria-pressed="${e[k.id] === v}">${t}</button>`).join('')}</span></div>`).join('');
       };
-      const s = () => { S.set('photos', e); this.d(); };
+      const s = () => { S.set('photos', e); this.maj(); };
       p.addEventListener('click', (ev) => { const b = ev.target.closest('[data-k]'); if (!b) return; if (e[b.dataset.k] === b.dataset.v) delete e[b.dataset.k]; else e[b.dataset.k] = b.dataset.v; s(); });
       A.$('#phT').onclick = () => { const l = A.kids().filter((k) => !e[k.id]); if (!l.length) return A.toast('Tout est déjà noté'); if (confirm(`As-tu bien lu l'autorisation signée de ces ${l.length} enfants ?`)) { l.forEach((k) => { e[k.id] = 'oui'; }); s(); } };
       A.$('#phC').onclick = async () => A.toast(await A.copyText('Pas de photo de : ' + (sansPhoto(A).map((k) => k.n).join(', ') || 'personne')) ? 'Copié' : 'Copie impossible');
       A.$('#phI').onclick = () => A.printPage('Pas de photo', `<h1>Pas de photo</h1><p class="muted">Réservé à l'équipe, ne pas afficher.</p><ul class="box">${sansPhoto(A).map((k) => `<li>${esc(k.n)}</li>`).join('')}</ul>`);
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
   RAPPELS.push((A) => { const n = A.kids().length ? sansPhoto(A).length : 0; return n ? [['', `${A.plural(n, 'enfant')} à ne pas prendre en photo`, 'photos']] : []; });
 
   /* ================= TÉLÉPHONES DES ADOS ================= */
@@ -36,8 +36,8 @@
     init(p, A) {
       const S = A.store, esc = A.esc; let d = S.get('telephones', T0);
       p.innerHTML = `<div class="px"><div id="tlE"></div><div class="px-2">${c('Le tour des téléphones', '<div class="px-b">' + btn('tlD', 'Tout est déposé', 'ghost') + btn('tlR', 'Tout est rendu', 'ghost') + '</div><div id="tlL"></div>')}${c('Les règles', '<label>À partir de<input type="number" id="tlM" min="3" max="17"></label><p><b>Heures où ils ont leur téléphone</b></p><div id="tlH"></div><button type="button" class="link-btn" id="tlP">Ajouter une plage</button>' + li(['Une pochette par enfant, avec son nom, dans un meuble fermé à clé.', 'Annonce les horaires aux ados et aux familles dès le premier jour.', 'Prévois une solution pour un appel important en dehors des heures.', 'Pas de téléphone dans les chambres la nuit ni dans les douches.']))}</div></div>`;
-      const ados = () => A.kids().filter((k) => k.a >= d.min), s = () => { S.set('telephones', d); this.d(); };
-      this.d = () => {
+      const ados = () => A.kids().filter((k) => k.a >= d.min), s = () => { S.set('telephones', d); this.maj(); };
+      this.maj = () => {
         const l = ados(), x = (k) => d.e[k.id] || {}, dep = l.filter((k) => x(k).s === 'd'), dehors = l.filter((k) => x(k).s === 'r'), ok = enPlage(A, d);
         A.$('#tlE').innerHTML = `<p class="${!ok && dehors.length ? 'px-alerte' : 'px-note'}">${ok ? 'C\'est l\'heure des téléphones.' : 'Hors des heures.'} ${A.plural(dep.length, 'téléphone')} dans la caisse, ${dehors.length} chez les ados.${!ok && dehors.length ? ` À récupérer : ${dehors.map((k) => esc(k.n)).join(', ')}.` : ''}</p>`;
         A.$('#tlL').innerHTML = l.map((k) => `<div class="li-choix"><b>${esc(k.n)}<small>${x(k).t ? `${x(k).s === 'd' ? 'déposé' : x(k).s === 'r' ? 'rendu' : 'pas de téléphone'} ${heure(x(k).t)}` : 'rien de noté'}</small></b><span>${[['d', 'Déposé'], ['r', 'Rendu'], ['n', 'N\'en a pas']].map(([v, t]) => `<button type="button" class="px-x" data-k="${k.id}" data-v="${v}" aria-pressed="${x(k).s === v}">${t}</button>`).join('')}</span></div>`).join('') || vide('Aucun enfant de cet âge dans le groupe.');
@@ -48,7 +48,7 @@
       p.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) { met(b.dataset.k, b.dataset.v); s(); } else if (b.dataset.x) { d.h = d.h.filter((_, i) => i !== +b.dataset.x); s(); } });
       p.addEventListener('change', (e) => { const t = e.target; if (t.id === 'tlM') { d.min = A.clamp(+t.value || 11, 3, 17); s(); } else if (t.dataset.h && t.value) { d.h = d.h.map((x, i) => (i === +t.dataset.h ? x.map((y, j) => (j === +t.dataset.j ? t.value : y)) : x)); s(); } });
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
   RAPPELS.push((A) => { const d = A.lire('telephones', T0), n = A.kids().filter((k) => (d.e[k.id] || {}).s === 'r').length; return n && !enPlage(A, d) ? [['mal', `${A.plural(n, 'téléphone')} à récupérer`, 'telephones']] : []; });
 
   /* ================= COURRIERS ET APPELS ================= */
@@ -56,8 +56,8 @@
     init(p, A) {
       const S = A.store, esc = A.esc, K = [['envoi', '✉️ A écrit'], ['recu', '📬 A reçu'], ['appel', '📞 A appelé'], ['famille', '☎️ Famille jointe par l\'équipe']]; let l = S.get('nouvelles', []);
       p.innerHTML = `<div class="px"><div class="px-2">${c('Noter', `<label>Enfant<select id="noK"></select></label><label>Quoi<select id="noT">${opts(K)}</select></label><label>Détail (facultatif)<input type="text" id="noN" maxlength="80" placeholder="Ex. carte à sa grand-mère"></label><div class="px-b">${btn('noA', 'Noter')}<button type="button" class="link-btn" id="noTous">Tout le groupe a écrit aujourd'hui</button></div>`)}${c('À ne pas oublier', '<div id="noO"></div>')}</div>${c('Par enfant', '<div id="noL"></div>')}</div>`;
-      const s = () => { S.set('nouvelles', l); this.d(); }, de = (k) => l.filter((x) => x.k === k.id).sort((a, b) => b.t - a.t);
-      this.d = () => {
+      const s = () => { S.set('nouvelles', l); this.maj(); }, de = (k) => l.filter((x) => x.k === k.id).sort((a, b) => b.t - a.t);
+      this.maj = () => {
         const G = A.kids(), v = A.$('#noK').value; A.$('#noK').innerHTML = opts(G.map((k) => [k.id, esc(k.n)]), v);
         const debut = A.sej().start ? +A.parseDay(A.sej().start) : 0, jours = Math.max(0, Math.floor((Date.now() - debut) / JOUR));
         const pasEcrit = G.filter((k) => !de(k).some((x) => x.k0 === 'envoi' || x.k0 === 'appel')), pasRecu = G.filter((k) => !de(k).some((x) => x.k0 === 'recu' || x.k0 === 'appel'));
@@ -69,7 +69,7 @@
       A.$('#noTous').onclick = () => { if (!A.kids().length || !confirm('Noter « a écrit » pour tous les enfants ?')) return; A.kids().forEach((k) => aj(k.id, 'envoi', 'courrier du groupe')); s(); };
       p.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (b) { l = l.filter((x) => x.id !== b.dataset.x); s(); } });
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   /* ================= JOURNAL DU SÉJOUR ================= */
   outil('journal', 'gestion', 'book', 'ad', 'Journal du séjour', 'Une page par jour, à imprimer pour les familles, sans donnée privée.', {
@@ -80,11 +80,11 @@
         <div class="px">${c('Les pages écrites', '<ul class="px-li" id="joL"></ul>')}${c('Imprimer', `<label class="ligne"><input type="checkbox" id="joC" checked> Laisser un cadre par jour pour coller une photo ou un dessin</label>${btn('joI', 'Imprimer le journal')}<p class="tiny">Avant de coller une photo, vérifie « <a href="#photos">Autorisations photo</a> ».</p>`)}</div></div>`;
       const pages = () => Object.keys(d).filter((k) => Q.some(([q]) => (d[k][q] || '').trim())).sort(), tout = (x) => Q.map(([q]) => x[q] || '').join(' ');
       const alerte = () => { const n = nommes(A, tout(d[j] || {})), z = A.$('#joA'); z.hidden = !n.length; z.textContent = `Prénom d'enfant dans cette page : ${n.join(', ')}. Remplace par « un grand », « une équipe »…`; };
-      this.d = () => { Q.forEach(([q]) => { const z = p.querySelector(`[data-q=${q}]`); if (z !== document.activeElement) z.value = (d[j] || {})[q] || ''; }); A.$('#joL').innerHTML = pages().map((k) => `<li><span>${esc(d[k].t || 'Sans titre')}<small>${jourLong(A, k)}</small></span><button type="button" class="px-x" data-o="${k}">Ouvrir</button></li>`).join('') || vide('Aucune page pour l\'instant.'); alerte(); };
+      this.maj = () => { Q.forEach(([q]) => { const z = p.querySelector(`[data-q=${q}]`); if (z !== document.activeElement) z.value = (d[j] || {})[q] || ''; }); A.$('#joL').innerHTML = pages().map((k) => `<li><span>${esc(d[k].t || 'Sans titre')}<small>${jourLong(A, k)}</small></span><button type="button" class="px-x" data-o="${k}">Ouvrir</button></li>`).join('') || vide('Aucune page pour l\'instant.'); alerte(); };
       p.addEventListener('input', (e) => { const q = e.target.dataset.q; if (!q) return; d[j] = { ...(d[j] || {}), [q]: e.target.value }; S.set('journal', d); alerte(); });
-      A.$('#joJ').onchange = (e) => { if (e.target.value) { j = e.target.value; this.d(); } };
-      p.addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b) { j = b.dataset.o; A.$('#joJ').value = j; this.d(); window.scrollTo(0, 0); } });
-      A.$('#joP').onclick = () => { const P = A.plan(), st = P.start || A.sej().start; if (!st) return A.toast('Indique d\'abord les dates du séjour'); const n = Math.round((A.parseDay(j) - A.parseDay(st)) / JOUR), T = A.D.slots.map((t, i) => { const a = (P.cells[`${n}-${i}`] || []).map((id) => (P.lib.find((x) => x.id === id) || {}).n).filter(Boolean); return a.length ? `${t} : ${a.join(', ')}.` : ''; }).filter(Boolean); if (!T.length) return A.toast('Rien au planning ce jour-là'); d[j] = { ...(d[j] || {}), m: [(d[j] || {}).m, T.join('\n')].filter(Boolean).join('\n') }; S.set('journal', d); this.d(); };
+      A.$('#joJ').onchange = (e) => { if (e.target.value) { j = e.target.value; this.maj(); } };
+      p.addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b) { j = b.dataset.o; A.$('#joJ').value = j; this.maj(); window.scrollTo(0, 0); } });
+      A.$('#joP').onclick = () => { const P = A.plan(), st = P.start || A.sej().start; if (!st) return A.toast('Indique d\'abord les dates du séjour'); const n = Math.round((A.parseDay(j) - A.parseDay(st)) / JOUR), T = A.D.slots.map((t, i) => { const a = (P.cells[`${n}-${i}`] || []).map((id) => (P.lib.find((x) => x.id === id) || {}).n).filter(Boolean); return a.length ? `${t} : ${a.join(', ')}.` : ''; }).filter(Boolean); if (!T.length) return A.toast('Rien au planning ce jour-là'); d[j] = { ...(d[j] || {}), m: [(d[j] || {}).m, T.join('\n')].filter(Boolean).join('\n') }; S.set('journal', d); this.maj(); };
       A.$('#joI').onclick = () => {
         const P = pages(); if (!P.length) return A.toast('Écris d\'abord une page'); const n = [...new Set(P.flatMap((k) => nommes(A, tout(d[k]))))];
         if (n.length && !confirm(`Des prénoms d'enfants apparaissent (${n.join(', ')}). Ce journal part chez toutes les familles : imprimer quand même ?`)) return;
@@ -92,7 +92,7 @@
         A.printPage('Journal du séjour', `<div class="sign"><h1>${esc(A.sej().name || 'Notre séjour')}</h1><p style="font-size:22px">${esc(A.sej().place || '')}</p><div style="border:3px dashed #b9a77f;border-radius:16px;height:420px;margin:30px auto;max-width:560px"></div><p>Le journal de la colo</p></div>${P.map((k) => { const x = d[k]; return `<div style="page-break-after:always"><p class="muted">${jourLong(A, k)}</p><h1>${esc(x.t || 'Une belle journée')}</h1>${x.m ? `<p style="font-size:16px">${br(x.m)}</p>` : ''}${x.r ? `<h2>Le grand moment</h2><p style="font-size:16px">${br(x.r)}</p>` : ''}${x.p ? `<h2>Paroles d'enfants</h2>${x.p.split('\n').filter((y) => y.trim()).map((y) => `<p style="font-size:17px;font-style:italic">« ${esc(y.replace(/[«»"]/g, '').trim())} »</p>`).join('')}` : ''}${x.g ? `<h2>Au menu</h2><p>${esc(x.g)}</p>` : ''}${cad ? '<div style="border:2px dashed #b9a77f;border-radius:12px;height:300px;margin-top:20px"></div>' : ''}</div>`; }).join('')}`);
       };
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   /* ================= MODÈLES DE MESSAGES ================= */
   const MOD = [
@@ -154,16 +154,16 @@
         const so = A.lire('soins', []); o[cle('Registre des soins')] = `${A.plural(so.length, 'ligne')} dans « Infirmerie »`; const ap = A.appel().log[0]; o[cle('Registre de présence du jour')] = ap ? `dernier appel : ${ap.t}` : 'aucun appel dans l\'appli';
         const te = A.lire('temperatures', []); o[cle('Relevés de température')] = `${A.plural(te.length, 'relevé')} dans l'appli`; return o;
       };
-      this.d = () => {
+      this.maj = () => {
         const T = PIECES.flatMap((x) => x[1]), v = (t) => (d[cle(t)] || {}).e, ok = T.filter((t) => v(t) === 'ok').length, so = T.filter((t) => v(t) === 'so').length, man = T.filter((t) => v(t) === 'non'), I = app();
         A.$('#isH').innerHTML = `<p><span class="px-gros">${ok}</span> <b>pièces à jour sur ${T.length - so}</b></p>${man.length ? `<p class="px-alerte">Il manque : ${man.join(', ')}.</p>` : ''}`;
         A.$('#isL').innerHTML = PIECES.map(([n, l]) => c(n, l.map((t) => { const k = cle(t), x = d[k] || {}; return `<div class="li-choix"><b>${t}${I[k] ? `<small>${esc(I[k])}</small>` : ''}<input type="text" data-o="${k}" value="${esc(x.o || '')}" maxlength="60" placeholder="Où est-ce rangé ?" aria-label="Où est rangé : ${esc(t)}"></b><span>${E.map(([y, z]) => `<button type="button" class="px-x" data-k="${k}" data-v="${y}" aria-pressed="${x.e === y}">${z}</button>`).join('')}</span></div>`; }).join(''))).join('');
       };
-      p.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; d[k] = { ...(d[k] || {}), e: (d[k] || {}).e === b.dataset.v ? '' : b.dataset.v }; S.set('inspection', d); this.d(); });
+      p.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; d[k] = { ...(d[k] || {}), e: (d[k] || {}).e === b.dataset.v ? '' : b.dataset.v }; S.set('inspection', d); this.maj(); });
       p.addEventListener('change', (e) => { const k = e.target.dataset.o; if (k) { d[k] = { ...(d[k] || {}), o: e.target.value.trim() }; S.set('inspection', d); } });
       A.$('#isI').onclick = () => A.printPage('Dossier du séjour', `<h1>Dossier du séjour</h1><p class="muted">${esc(A.sej().name || '')} ${esc(A.sej().place || '')}, le ${A.fmtDate(new Date())}</p>${PIECES.map(([n, l]) => `<h2>${n}</h2><table>${l.map((t) => { const x = d[cle(t)] || {}; return `<tr><td>${t}</td><td>${(E.find((y) => y[0] === x.e) || ['', '☐'])[1]}</td><td>${esc(x.o || '')}</td></tr>`; }).join('')}</table>`).join('')}`);
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   /* ================= DIPLÔMES ET VACCINS ================= */
   const TYPES = ['BAFA', 'BAFD', 'Stage BAFA en cours', 'Autre diplôme d\'animation', 'PSC1 ou équivalent', 'Surveillant/e de baignade', 'BNSSA', 'Permis de conduire', 'Vaccin DTP (diphtérie, tétanos, polio)', 'Carte professionnelle (sport)', 'Contrat signé'];
@@ -173,8 +173,8 @@
     init(p, A) {
       const S = A.store, esc = A.esc; let l = S.get('diplomes', []);
       p.innerHTML = `<div class="px"><div class="px-2">${c('Ajouter un justificatif', `<label>Personne<select id="diM"></select></label><label>Document<select id="diT">${opts(TYPES)}</select></label><label>Valable jusqu'au (si date de fin)<input type="date" id="diF"></label><label class="ligne"><input type="checkbox" id="diV"> J'ai vu l'original</label>${btn('diA', 'Ajouter')}<p class="tiny">N'enregistre pas de photo du carnet de santé : note seulement que tu l'as vu.</p>`)}${c('À régler', '<ul class="px-li" id="diR"></ul>')}</div>${c('Par personne', '<div id="diL"></div>')}<p class="tiny">Toute personne qui participe à l'accueil fournit, avant de commencer, un document montrant qu'elle est à jour des vaccinations obligatoires (article R227-8 du code de l'action sociale). En cas de doute sur un vaccin ou un rappel, demande à un médecin.</p></div>`;
-      const s = () => { S.set('diplomes', l); this.d(); };
-      this.d = () => {
+      const s = () => { S.set('diplomes', l); this.maj(); };
+      this.maj = () => {
         const eq = A.team(), v = A.$('#diM').value; A.$('#diM').innerHTML = opts(eq.map((m) => [m.id, esc(m.n)]), v) || '<option value="">Équipe vide</option>'; const al = alertesDip(A);
         A.$('#diR').innerHTML = al.map((t) => `<li class="mal"><span>${esc(t)}</span></li>`).join('') || (eq.length ? '<li class="bon"><span>Tout est en règle</span></li>' : vide('Remplis d\'abord « Mon équipe ».'));
         A.$('#diL').innerHTML = eq.map((m) => `<h4 style="margin:12px 0 6px">${esc(m.n)}</h4><ul class="px-li">${l.filter((x) => x.m === m.id).map((x) => { const [k, t] = etatPiece(A, x); return `<li class="${k}"><span>${esc(x.t)}<small>${t}${x.fin ? `, jusqu'au ${x.fin.split('-').reverse().join('/')}` : ''}</small></span>${x.vu ? '' : `<button type="button" class="px-x" data-v="${x.id}">Vu</button>`}<button type="button" class="px-x" data-x="${x.id}" aria-label="Supprimer">✕</button></li>`; }).join('') || vide('Rien de noté.')}</ul>`).join('');
@@ -182,7 +182,7 @@
       A.$('#diA').onclick = () => { const m = A.$('#diM').value; if (!m) return A.toast('Ajoute d\'abord l\'équipe'); l.push({ id: A.uid(), m, t: A.$('#diT').value, fin: A.$('#diF').value, vu: A.$('#diV').checked }); A.$('#diF').value = ''; A.$('#diV').checked = false; s(); };
       p.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) { l = l.map((x) => (x.id === b.dataset.v ? { ...x, vu: true } : x)); s(); } else if (b.dataset.x) { l = l.filter((x) => x.id !== b.dataset.x); s(); } });
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
   RAPPELS.push((A) => { if (A.role() !== 'd' || !A.team().length) return []; const n = alertesDip(A).length; return n ? [['', `${A.plural(n, 'justificatif')} de l'équipe à vérifier`, 'diplomes']] : []; });
 
   /* ================= EXERCICES D'ÉVACUATION ================= */
@@ -196,13 +196,13 @@
         ${c('Exercices faits', `<ul class="px-li" id="evL"></ul><div class="px-b">${btn('evI', 'Imprimer pour le registre', 'ghost')}</div>`)}
         <p class="tiny">Fais un exercice tout au début du séjour, et refais-le si un nouveau groupe arrive. Demande au gestionnaire du lieu ce que prévoit son registre de sécurité.</p></div>`;
       const g = $('#evG');
-      this.d = () => { if (!$('#evN').value) $('#evN').value = A.kids().length || ''; $('#evL').innerHTML = l.slice().reverse().map((x) => `<li class="${x.c === x.n ? 'bon' : 'mal'}"><span>${heure(x.t)}, ${mmss(x.s)}<small>${esc(x.y)}, ${x.c} enfants comptés sur ${x.n}${x.r ? '. ' + esc(x.r) : ''}</small></span><button type="button" class="px-x" data-x="${x.id}" aria-label="Supprimer">✕</button></li>`).join('') || vide('Aucun exercice noté.'); };
+      this.maj = () => { if (!$('#evN').value) $('#evN').value = A.kids().length || ''; $('#evL').innerHTML = l.slice().reverse().map((x) => `<li class="${x.c === x.n ? 'bon' : 'mal'}"><span>${heure(x.t)}, ${mmss(x.s)}<small>${esc(x.y)}, ${x.c} enfants comptés sur ${x.n}${x.r ? '. ' + esc(x.r) : ''}</small></span><button type="button" class="px-x" data-x="${x.id}" aria-label="Supprimer">✕</button></li>`).join('') || vide('Aucun exercice noté.'); };
       g.onclick = () => { if (!t0) { t0 = Date.now(); fin = 0; g.firstChild.textContent = 'Tout le monde est compté : arrêter'; clearInterval(iv); iv = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), z = $('#evT'); if (!z) return clearInterval(iv); z.textContent = `${Math.floor(s / 60)}:${A.pad(s % 60)}`; }, 250); } else { fin = Math.floor((Date.now() - t0) / 1000); t0 = 0; clearInterval(iv); g.firstChild.textContent = 'Recommencer'; $('#evC').focus(); } };
-      $('#evS').onclick = () => { if (!fin) return A.toast('Lance et arrête d\'abord le chronomètre'); if ($('#evC').value === '') return A.toast('Note le nombre d\'enfants comptés'); const x = { id: A.uid(), t: Date.now(), s: fin, n: +$('#evN').value || 0, c: +$('#evC').value, a: +$('#evA').value || 0, y: $('#evY').value, p: $('#evP').value.trim(), r: $('#evR').value.trim() }; l.push(x); S.set('evacuations', l); fin = 0; $('#evR').value = $('#evC').value = ''; $('#evT').textContent = '0:00'; g.firstChild.textContent = 'Alarme : démarrer'; this.d(); A.toast(x.c === x.n ? 'Exercice enregistré' : 'Le compte n\'est pas bon : cherche pourquoi avant de rentrer'); };
-      p.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (b && confirm('Supprimer cet exercice ?')) { l = l.filter((x) => x.id !== b.dataset.x); S.set('evacuations', l); this.d(); } });
+      $('#evS').onclick = () => { if (!fin) return A.toast('Lance et arrête d\'abord le chronomètre'); if ($('#evC').value === '') return A.toast('Note le nombre d\'enfants comptés'); const x = { id: A.uid(), t: Date.now(), s: fin, n: +$('#evN').value || 0, c: +$('#evC').value, a: +$('#evA').value || 0, y: $('#evY').value, p: $('#evP').value.trim(), r: $('#evR').value.trim() }; l.push(x); S.set('evacuations', l); fin = 0; $('#evR').value = $('#evC').value = ''; $('#evT').textContent = '0:00'; g.firstChild.textContent = 'Alarme : démarrer'; this.maj(); A.toast(x.c === x.n ? 'Exercice enregistré' : 'Le compte n\'est pas bon : cherche pourquoi avant de rentrer'); };
+      p.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (b && confirm('Supprimer cet exercice ?')) { l = l.filter((x) => x.id !== b.dataset.x); S.set('evacuations', l); this.maj(); } });
       $('#evI').onclick = () => { if (!l.length) return A.toast('Aucun exercice à imprimer'); A.printPage('Exercices d\'évacuation', `<h1>Exercices d'évacuation</h1><p class="muted">${esc(A.sej().name || '')} ${esc(A.sej().place || '')}</p><table><tr><th>Date</th><th>Type</th><th>Durée</th><th>Enfants</th><th>Adultes</th><th>Rassemblement</th><th>Remarques</th></tr>${l.map((x) => `<tr><td>${heure(x.t)}</td><td>${esc(x.y)}</td><td>${mmss(x.s)}</td><td>${x.c} / ${x.n}</td><td>${x.a || ''}</td><td>${esc(x.p)}</td><td>${esc(x.r)}</td></tr>`).join('')}</table><p>Signature :</p>`); };
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
   RAPPELS.push((A) => (A.role() !== 'a' && A.sejJ() >= 1 && A.sejJ() <= A.sejDays() && !A.lire('evacuations', []).length ? [['mal', 'Aucun exercice d\'évacuation noté', 'evacuation']] : []));
 
   /* ================= CARTE DU CENTRE ================= */
@@ -218,30 +218,30 @@
       const dess = (o, s) => (o.p ? `<g data-id="${o.id}"${s ? ' class="ca-sel"' : ''}><path d="${chemin(o)}" fill="${o.k === 'bat' || o.k === 'eau' ? coul(o.k) + '44' : 'none'}" stroke="${coul(o.k)}" stroke-width="${o.k === 'chemin' ? 9 : 6}" stroke-linejoin="round" stroke-linecap="round"${o.k === 'limite' ? ' stroke-dasharray="16 12"' : ''}/>${o.n ? `<text x="${o.p.reduce((a, b) => a + b[0], 0) / o.p.length}" y="${o.p.reduce((a, b) => a + b[1], 0) / o.p.length}" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2937" stroke="#fff" stroke-width="5" paint-order="stroke">${esc(o.n)}</text>` : ''}</g>` : `<g data-id="${o.id}"${s ? ' class="ca-sel"' : ''}><circle cx="${o.x}" cy="${o.y}" r="25" fill="#fff" stroke="#1f2937" stroke-width="2"/><text x="${o.x}" y="${o.y + 11}" text-anchor="middle" font-size="30">${SYM[o.s][0]}</text>${o.n ? `<text x="${o.x}" y="${o.y + 47}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937" stroke="#fff" stroke-width="5" paint-order="stroke">${esc(o.n)}</text>` : ''}</g>`);
       const dedans = (avecSel) => `<rect width="${W}" height="${H}" fill="#f3f7ea"/>${d.f ? `<image href="${d.f}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" opacity=".55"/>` : ''}` + d.o.slice().sort((a, b) => !!b.p - !!a.p).map((o) => dess(o, avecSel && o.id === sel)).join('');
       const legende = () => { const u = [...new Set(d.o.filter((o) => !o.p).map((o) => o.s))], t = TRAITS.filter(([k]) => d.o.some((o) => o.k === k)); return u.map((s) => `<span>${SYM[s][0]} ${SYM[s][1]}</span>`).join('') + t.map(([, n, col]) => `<span><i style="background:${col}"></i> ${n}</span>`).join(''); };
-      const sauve = () => { S.set('carte', d); this.d(); };
-      this.d = () => {
+      const sauve = () => { S.set('carte', d); this.maj(); };
+      this.maj = () => {
         $('#caO').innerHTML = `<button type="button" class="px-x" data-m="main" aria-pressed="${mode === 'main'}">✋ Choisir, déplacer</button>` + TRAITS.map(([k, n, col]) => `<button type="button" class="px-x" data-m="t:${k}" aria-pressed="${mode === 't:' + k}"><i style="background:${col}"></i> ${n}</button>`).join('') + SYM.map(([e, n], i) => `<button type="button" class="px-x" data-m="s:${i}" aria-pressed="${mode === 's:' + i}">${e} ${n}</button>`).join('');
         $('#caS').innerHTML = dedans(true) + (cours ? dess(cours) + cours.p.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${coul(cours.k)}"/>`).join('') : '');
         $('#caL').innerHTML = `<div class="ca-leg">${legende() || vide('La carte est vide.')}</div>`; $('#caFin').hidden = !cours; $('#caD').hidden = $('#caN').hidden = !sel;
         $('#caA').textContent = mode === 'main' ? 'Touche un élément pour le choisir. Fais glisser un symbole pour le déplacer.' : mode[0] === 's' ? `Touche la carte pour poser : ${SYM[+mode.slice(2)][1].toLowerCase()}.` : 'Touche la carte point par point, puis « Terminer le tracé ».';
       };
       const pt = (e) => { const r = $('#caS').getBoundingClientRect(); return [Math.round(A.clamp((e.clientX - r.left) / r.width * W, 0, W)), Math.round(A.clamp((e.clientY - r.top) / r.height * H, 0, H))]; };
-      const termine = () => { if (cours && cours.p.length > 1) { const { ...o } = cours; d.o.push(o); sel = o.id; cours = null; sauve(); } else { cours = null; this.d(); } };
-      p.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { if (cours) termine(); mode = b.dataset.m; sel = null; this.d(); } });
+      const termine = () => { if (cours && cours.p.length > 1) { const { ...o } = cours; d.o.push(o); sel = o.id; cours = null; sauve(); } else { cours = null; this.maj(); } };
+      p.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { if (cours) termine(); mode = b.dataset.m; sel = null; this.maj(); } });
       $('#caS').addEventListener('pointerdown', (e) => {
         const q = pt(e);
-        if (mode === 'main') { const g = e.target.closest('[data-id]'); sel = g ? g.dataset.id : null; const o = d.o.find((x) => x.id === sel); if (o && !o.p) { glisse = o; $('#caS').setPointerCapture(e.pointerId); } this.d(); }
+        if (mode === 'main') { const g = e.target.closest('[data-id]'); sel = g ? g.dataset.id : null; const o = d.o.find((x) => x.id === sel); if (o && !o.p) { glisse = o; $('#caS').setPointerCapture(e.pointerId); } this.maj(); }
         else if (mode[0] === 's') { const o = { id: A.uid(), s: +mode.slice(2), x: q[0], y: q[1], n: '' }; d.o.push(o); sel = o.id; sauve(); }
-        else { cours = cours || { id: A.uid(), k: mode.slice(2), p: [], n: '' }; cours.p.push(q); this.d(); }
+        else { cours = cours || { id: A.uid(), k: mode.slice(2), p: [], n: '' }; cours.p.push(q); this.maj(); }
       });
-      $('#caS').addEventListener('pointermove', (e) => { if (!glisse) return; [glisse.x, glisse.y] = pt(e); this.d(); }); $('#caS').addEventListener('pointerup', () => { if (glisse) { glisse = null; sauve(); } });
-      $('#caFin').onclick = termine; $('#caU').onclick = () => { if (cours) { cours.p.pop(); if (!cours.p.length) cours = null; this.d(); } else { d.o.pop(); sel = null; sauve(); } };
+      $('#caS').addEventListener('pointermove', (e) => { if (!glisse) return; [glisse.x, glisse.y] = pt(e); this.maj(); }); $('#caS').addEventListener('pointerup', () => { if (glisse) { glisse = null; sauve(); } });
+      $('#caFin').onclick = termine; $('#caU').onclick = () => { if (cours) { cours.p.pop(); if (!cours.p.length) cours = null; this.maj(); } else { d.o.pop(); sel = null; sauve(); } };
       $('#caD').onclick = () => { d.o = d.o.filter((o) => o.id !== sel); sel = null; sauve(); }; $('#caN').onclick = () => { const o = d.o.find((x) => x.id === sel); if (!o) return; const n = prompt('Nom affiché sur la carte :', o.n || ''); if (n != null) { o.n = n.trim().slice(0, 30); sauve(); } };
       $('#caZ').onclick = () => { if (confirm('Effacer toute la carte ?')) { d = { o: [], f: '' }; sel = cours = null; sauve(); } }; $('#caX').onclick = () => { d.f = ''; sauve(); };
       $('#caF').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const b = await createImageBitmap(f), r = Math.min(1, 1000 / Math.max(b.width, b.height)), k = document.createElement('canvas'); k.width = b.width * r; k.height = b.height * r; k.getContext('2d').drawImage(b, 0, 0, k.width, k.height); d.f = k.toDataURL('image/jpeg', .6); sauve(); } catch (x) { A.toast('Image illisible'); } e.target.value = ''; };
       $('#caI').onclick = () => { if (!d.o.length) return A.toast('La carte est vide'); A.printPage('Carte du centre', `<h1>${esc(A.sej().place || 'Le centre')}</h1><svg viewBox="0 0 ${W} ${H}" style="width:100%;border:2px solid #b9a77f;border-radius:10px">${dedans(false)}</svg><div style="columns:2;font-size:17px;margin-top:12px">${legende().replace(/<span>/g, '<p style="margin:4px 0">').replace(/<\/span>/g, '</p>').replace(/<i style="/g, '<i style="display:inline-block;width:26px;height:6px;vertical-align:middle;')}</div>`); };
     },
-    rendu() { this.d(); } });
+    rendu() { this.maj(); } });
 
   /* ================= RÉUNION DE CRISE ================= */
   const SC = [

@@ -106,7 +106,11 @@ function initBanque(opts = {}) {
     "pluie": ["🌧️ Il pleut", j => j.lieu !== "exterieur"],
     "grand-groupe": ["👥 Grand groupe (25+)", j => (j.joueurs || [0, 0])[1] >= 25],
     "petits": ["🧸 Pour les 3-6 ans", j => ageOK(j, "3-6")],
-    "inclusif": ["♿ Inclusif", j => !!(j.inclusion && j.inclusion.length)]
+    "inclusif": ["♿ Inclusif", j => !!(j.inclusion && j.inclusion.length)],
+    "attente": ["⏳ En attendant", j => (j.usages || []).includes("attente")],
+    "premier-jour": ["👋 Premier jour", j => (j.usages || []).includes("premier-jour")],
+    "calme": ["🌙 Retour au calme", j => (j.usages || []).some(u => u.startsWith("calme-"))],
+    "ados": ["😎 Pour les ados", j => (j.usages || []).includes("ados")]
   };
   const actifs = () => state.rapide ? state.rapide.split(",").filter(k => RAPIDES[k]) : [];
   let zoneRap = null;
@@ -528,6 +532,7 @@ async function initFiche() {
   el.innerHTML = ficheHTML(j) + `
     <div class="actions">
       <a class="btn secondary" href="index.html">← Tous les jeux</a>
+      ${j.jouer ? `<a class="btn" href="${esc(j.jouer.url)}">${esc(j.jouer.nom)}</a>` : ""}
       ${j.id === "burger-quiz" ? `<a class="btn" href="en-ligne/burger-quiz/">🍔 Jouer en ligne</a>` : ""}
       <button class="btn" id="btnImprimer" type="button">🖨️ Imprimer / PDF</button>
       <a class="btn whatsapp" id="btnWA" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a>

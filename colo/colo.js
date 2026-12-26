@@ -1574,10 +1574,11 @@
     const set = curSet(), l = set ? set.groups.map((g) => [g, grpKids(set, g)]).filter(([, k]) => k.length) : [];
     if (!l.length) { toast('Mets d\'abord des enfants dans les groupes'); return; }
     if (!confirm('Copier les noms des groupes et les prénoms sur cet appareil pour le Burger Quiz ? Ils n\'y seront pas protégés par ton code. Âges et prénoms seulement, rien sur la santé.')) return;
-    localStorage.setItem('anigame:partage:groupes', JSON.stringify({ v: 1, le: new Date().toISOString(), ensemble: set.n, groupes: l.map(([g, k]) => ({ nom: g.n, emoji: g.e, age: [Math.min(...k.map((x) => x.a)), Math.max(...k.map((x) => x.a))], prenoms: k.map((x) => firstName(x.n)) })) }));
-    toast('Groupes prêts pour le Burger Quiz, sur cet appareil');
+    localStorage.setItem('bq_macolo', JSON.stringify({ v: 1, at: Date.now(), groupes: l.map(([g, k]) => ({ id: g.id, nom: g.n, age: Math.min(...k.map((x) => x.a)) || 0, enfants: k.map((x) => firstName(x.n)) })) }));
+    location.assign(new URL('/burger-quiz/admin.html#macolo', location.href).href);
   }
-  { const v = localStorage.getItem('anigame:partage:groupes'); try { if (v && Date.now() - Date.parse(JSON.parse(v).le) > 864e5) localStorage.removeItem('anigame:partage:groupes'); } catch (e) { localStorage.removeItem('anigame:partage:groupes'); } }
+  localStorage.removeItem('anigame:partage:groupes'); // ancien format
+  { const v = localStorage.getItem('bq_macolo'); try { if (v && Date.now() - JSON.parse(v).at > 864e5) localStorage.removeItem('bq_macolo'); } catch (e) { localStorage.removeItem('bq_macolo'); } }
   function grpPrint() {
     const set = curSet(); if (!set) return;
     const useful = nums.filter((x) => telDigits(x.t)).slice(0, 4);
