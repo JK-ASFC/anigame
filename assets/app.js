@@ -534,6 +534,7 @@ async function initFiche() {
       <button class="btn secondary" id="btnImage" type="button">🖼️ Image de la fiche</button>
       <button class="btn secondary" id="btnColo" type="button">🏕️ Dans mon planning</button>
     </div>`;
+  if (window.fichePlus) fichePlus(j, el);
   document.getElementById("btnColo").onclick = e => {
     // ajoute le jeu à la liste d'activités du planning de « Ma colo » (gardé sur l'appareil)
     try {

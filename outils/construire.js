@@ -6,7 +6,7 @@
  */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const racine = path.join(__dirname, "..");
-const SOURCES = ["jeux", "jeux-drive", "jeux-web", "jeux-ages", "pjpc", "jeux-complements", "jeux-nextanim", "jeux-animation-2", "contes", "comptines", "societe", "societe-2", "societe-3", "societe-4", "jeux-details", "regles-officielles", "inclusion", "explications"];
+const SOURCES = ["jeux", "jeux-drive", "jeux-web", "jeux-ages", "pjpc", "jeux-complements", "jeux-nextanim", "jeux-animation-2", "grands-jeux-complets", "contes", "comptines", "societe", "societe-2", "societe-3", "societe-4", "jeux-details", "regles-officielles", "inclusion", "explications"];
 const ctx = { window: { JEUX: [] } }; vm.createContext(ctx);
 for (const f of SOURCES) vm.runInContext(fs.readFileSync(path.join(racine, "data", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
 const W = ctx.window, J = W.JEUX;

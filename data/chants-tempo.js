@@ -1,0 +1,16 @@
+/* Rythme conseillé des chants (t = battements par minute, b = battements par ligne) et gestes par ligne (g). Réglable à l'écran. */
+window.CHANTS_TEMPO = {
+  "chant-tete-epaules": { t: 120, g: { 0: "Touche ta tête, tes épaules, tes genoux, tes pieds", 1: "Pareil, un peu plus vite", 2: "Montre tes yeux, tes oreilles, ta bouche, ton nez", 3: "De haut en bas une dernière fois" } },
+  "chant-ainsi-font": { t: 104, b: 4, g: { 0: "Les mains tournent comme des marionnettes", 3: "Trois tours, puis les mains dans le dos", 4: "Mains sur les hanches", 5: "Saute sur place", 7: "Les mains recommencent à tourner" } },
+  "chant-petits-poissons": { t: 108, b: 4, g: { 0: "Mains jointes qui ondulent", 1: "Nage avec les bras", 3: "Écarte grand les bras", 4: "Petit avec les doigts, grand avec les bras" } },
+  "chant-crocodiles": { t: 116, g: { 0: "Marche au pas", 1: "Fais au revoir de la main", 2: "Balaie le sol d'un bras derrière toi", 3: "Brandis le poing", 4: "Bras tendus qui claquent comme une mâchoire", 5: "Fais les vagues, puis au revoir", 6: "La mâchoire encore", 7: "Fais les vagues, puis au revoir" } },
+  "chant-grand-cerf": { t: 100, b: 4, g: { 0: "Bras au-dessus de la tête : le toit, puis les bois", 1: "Main au-dessus des yeux", 2: "Deux doigts en oreilles de lapin", 3: "Frappe à la porte", 4: "Mains en porte-voix", 5: "Fais semblant de viser au loin", 6: "Fais signe d'entrer", 7: "Serre la main de ton voisin ou de ta voisine" } },
+  "chant-jean-petit": { t: 116, g: { 0: "Tourne en ronde", 1: "Lève un doigt", 2: "Bouge le doigt trois fois", 3: "Tourne sur toi-même", 4: "Ajoute un geste à chaque couplet" } },
+  "chant-meunier": { t: 100, b: 4, g: { 0: "Joue contre les mains, dors", 1: "Mouline des bras, vite", 2: "Dors encore", 3: "Mouline des bras, fort", 4: "De plus en plus vite", 5: "De plus en plus fort" } },
+  "chant-planter-choux": { t: 116, b: 4, g: { 0: "Ronde", 4: "Plante avec le doigt", 6: "Encore le doigt", 8: "Change de partie du corps" } },
+  "chant-poule-mur": { t: 100, b: 4, g: { 0: "Une main à plat, l'autre dessus", 1: "Picore avec le doigt", 2: "Picore à gauche, à droite", 3: "Lève la main et cache-la derrière toi" } },
+  "chant-petit-navire": { t: 112, b: 8, g: { 0: "Balance-toi de gauche à droite", 2: "Mains en porte-voix", 3: "Mains en porte-voix", 4: "Rame avec les bras" } },
+  "chant-bateau-sur-l-eau": { t: 90, b: 4, g: { 0: "Par deux, mains jointes, balancez-vous", 4: "Penche-toi sur le côté", 5: "Tout le monde tombe assis" } },
+  "chant-gentil-coquelicot": { t: 108, g: { 0: "Marche en ronde", 1: "Cueille par terre", 2: "Salue", 3: "Tourne sur toi-même" } },
+  "chant-frere-jacques": { t: 104 }, "chant-escargot": { t: 96 }, "chant-elephant": { t: 104 }, "chant-dodo-enfant-do": { t: 66 }, "chant-fais-dodo-colas": { t: 72 }, "chant-au-clair-de-la-lune": { t: 88 }, "chant-claire-fontaine": { t: 88 }, "chant-vent-frais": { t: 84 }, "chant-plus-au-bois": { t: 80 }, "chant-ah-vous-dirai-je": { t: 84 }, "chant-kilometre": { t: 120 }, "chant-pont-avignon": { t: 116, b: 4 }, "chant-promenons-nous": { t: 112, b: 4 }, "chant-trois-petits-chats": { t: 126, b: 4 }, "chant-bon-appetit": { t: 120, b: 4 }, "chant-dagobert": { t: 116, b: 4 }, "chant-souris-verte": { t: 108, b: 4 }, "chant-alouette": { t: 116 }
+};
