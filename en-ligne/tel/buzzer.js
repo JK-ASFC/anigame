@@ -10,14 +10,17 @@ async function canal(code) {
 
 function accueil() {
   const code = (params.get("salle") || "").toUpperCase();
+  /* arrivé par le QR code ou le lien : « Je joue » d'abord, le code est déjà rempli */
+  const boutonAnim = `<button class="b xl violet" id="anim">🎤 Je suis l'animateur/ice</button>`;
   Tel.ecran(`
     <div class="carte vive"><h2>🔴 Le buzzer</h2><p>Un téléphone sert d'écran pour l'animateur/ice, chaque joueur/euse buzze avec le sien. Parfait pour un quiz, un blind test ou un Burger Quiz !</p></div>
-    <button class="b xl violet" id="anim">🎤 Je suis l'animateur/ice</button>
+    ${code ? "" : boutonAnim}
     <div class="carte"><h2>🙋 Je joue</h2>
       <label class="champ"><span>Code de la salle</span><input type="text" id="code" maxlength="6" value="${Tel.esc(code)}" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:.2em;font-size:1.4rem;text-align:center"></label>
       <label class="champ" style="margin-top:.7rem"><span>Ton prénom ou ton équipe</span><input type="text" id="nom" maxlength="20" placeholder="Ketchup"></label>
       <div class="champ" style="margin-top:.7rem"><span>Ta couleur</span><div class="puces" id="coul">${COULEURS.map((c, i) => `<button type="button" class="puce" data-c="${c}" aria-pressed="${i === 0}" style="width:2.6rem;height:2.6rem;background:${c};border-color:${i === 0 ? "#fff" : "transparent"}"></button>`).join("")}</div></div>
-      <button class="b xl" id="rejoindre" style="margin-top:1rem">Rejoindre</button></div>`);
+      <button class="b xl" id="rejoindre" style="margin-top:1rem">Rejoindre</button></div>
+    ${code ? boutonAnim : ""}`);
   let couleur = COULEURS[0];
   document.querySelectorAll("#coul .puce").forEach(b => b.onclick = () => { couleur = b.dataset.c; document.querySelectorAll("#coul .puce").forEach(x => x.style.borderColor = x === b ? "#fff" : "transparent"); });
   Tel.$("#anim").onclick = animateur;
@@ -29,6 +32,11 @@ function accueil() {
   };
 }
 
+/* QR code du lien de la salle (vide si le générateur n'est pas chargé) */
+function qrSalle(lien) {
+  try { const q = qrcode(0, "M"); q.addData(lien); q.make(); return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); } catch (e) { return ""; }
+}
+
 async function animateur() {
   const code = DB.nouveauCode();
   const lien = location.origin + location.pathname + "?salle=" + code;
@@ -36,7 +44,8 @@ async function animateur() {
   Tel.ecranAllume();
   Tel.ecran(`<div class="carte centre"><p class="doux" style="margin:0">Code de la salle</p>
       <div class="grand" style="letter-spacing:.15em">${code}</div>
-      <p class="doux" style="margin:.2rem 0 0">Les joueurs/euses ouvrent <b>Jeux en ligne → Buzzer</b> et tapent ce code</p>
+      <div id="qr" role="img" aria-label="QR code de la salle" style="width:min(56vw,230px);margin:.5rem auto;background:#fff;border-radius:14px;overflow:hidden;line-height:0">${qrSalle(lien)}</div>
+      <p class="doux" style="margin:.2rem 0 0">Les joueurs/euses scannent le QR code, ou ouvrent <b>Jeux en ligne → Buzzer</b> et tapent ce code</p>
       <button class="b gris" id="partager" style="margin-top:.7rem">🔗 Partager le lien</button></div>
     <div id="etat" class="centre doux">Connexion…</div>
     <ol class="liste-resultats" id="ordre"></ol>
